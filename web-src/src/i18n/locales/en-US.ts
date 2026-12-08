@@ -105,6 +105,9 @@ const enUS = {
     font: {
       title: "Font Preview",
       resetSample: "Reset Sample",
+      tabWaterfall: "Waterfall",
+      tabGlyphs: "Glyph Inspector",
+      searchGlyphs: "Search char / name / U+hex…",
       placeholder: "Type anything to preview this font in real time…",
       defaultSample: "The quick brown fox jumps over the lazy dog. 0123456789  天地玄黄 宇宙洪荒  0O 1lI {} [] => != ===",
       family: "Family",

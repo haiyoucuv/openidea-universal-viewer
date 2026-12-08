@@ -105,6 +105,9 @@ const zhCN = {
     font: {
       title: "字体预览",
       resetSample: "重置样张",
+      tabWaterfall: "瀑布流",
+      tabGlyphs: "字形浏览器",
+      searchGlyphs: "搜索字符 / 名称 / U+编码…",
       placeholder: "输入任意中英文或代码片段实时预览…",
       defaultSample: "The quick brown fox jumps over the lazy dog. 0123456789  天地玄黄 宇宙洪荒  0O 1lI {} [] => != ===",
       family: "字体家族",

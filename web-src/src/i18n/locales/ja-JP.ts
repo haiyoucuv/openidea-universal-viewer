@@ -105,6 +105,9 @@ const jaJP = {
     font: {
       title: "フォントプレビュー",
       resetSample: "リセット",
+      tabWaterfall: "ウォーターフォール",
+      tabGlyphs: "グリフ一覧",
+      searchGlyphs: "文字 / 名前 / U+コード検索…",
       placeholder: "テキストを入力してリアルタイムに確認…",
       defaultSample: "The quick brown fox jumps over the lazy dog. 0123456789  あいうえお 漢字表示  0O 1lI {} [] => != ===",
       family: "ファミリー",

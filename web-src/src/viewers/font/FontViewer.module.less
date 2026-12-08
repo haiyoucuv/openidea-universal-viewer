@@ -88,3 +88,149 @@
   color: var(--ol-danger);
   font-size: 13px;
 }
+
+.controlsBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--ol-bg-elev);
+  border: 1px solid var(--ol-border);
+}
+
+.axisGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ol-font-mono);
+  font-size: 11.5px;
+  color: var(--ol-fg);
+}
+
+.featureChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.glyphLayout {
+  display: flex;
+  gap: 14px;
+  min-height: 360px;
+}
+
+.glyphGridWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.glyphToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.searchInput {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ol-border);
+  background: var(--ol-bg-elev);
+  color: var(--ol-fg-strong);
+  font-size: 12.5px;
+  width: 220px;
+  outline: none;
+  user-select: text;
+
+  &:focus {
+    border-color: var(--ol-accent);
+  }
+}
+
+.glyphGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 6px;
+}
+
+.glyphCell {
+  background: var(--ol-bg-elev);
+  border: 1px solid var(--ol-border);
+  border-radius: 7px;
+  padding: 8px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--ol-fg-strong);
+
+  &:hover {
+    border-color: var(--ol-accent);
+  }
+}
+
+.glyphCellActive {
+  border-color: var(--ol-accent);
+  background: color-mix(in srgb, var(--ol-accent) 14%, var(--ol-bg-elev));
+}
+
+.glyphChar {
+  font-size: 26px;
+  line-height: 1.15;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.glyphCode {
+  font-family: var(--ol-font-mono);
+  font-size: 10px;
+  color: var(--ol-fg-muted);
+}
+
+.inspectorCard {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--ol-bg-elev);
+  border: 1px solid var(--ol-border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-self: flex-start;
+  position: sticky;
+  top: 0;
+}
+
+.svgStage {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  background: var(--ol-bg-input);
+  border: 1px solid var(--ol-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.inspectorRow {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--ol-font-mono);
+  font-size: 11.5px;
+  color: var(--ol-fg);
+}
+
+.inspectorKey {
+  color: var(--ol-fg-muted);
+}
