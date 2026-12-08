@@ -31,6 +31,12 @@ function finalizeOpenideaWeb() {
         const enc = resolve(dstDir, "draco_encoder.js");
         if (existsSync(enc)) rmSync(enc);
       }
+      const sqlWasmSrc = resolve(__dirname, "node_modules/sql.js/dist/sql-wasm.wasm");
+      const sqlWasmDstDir = resolve(__dirname, "../web/wasm");
+      if (existsSync(sqlWasmSrc)) {
+        mkdirSync(sqlWasmDstDir, { recursive: true });
+        cpSync(sqlWasmSrc, resolve(sqlWasmDstDir, "sql-wasm.wasm"));
+      }
       const htmlPath = resolve(__dirname, "../web/index.html");
       if (existsSync(htmlPath)) {
         const html = readFileSync(htmlPath, "utf-8").replace(/ crossorigin/g, "");
@@ -63,9 +69,13 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes("node_modules/three")) return "vendor-three";
-          if (id.includes("node_modules/wavesurfer")) return "vendor-audio";
+          if (id.includes("node_modules/wavesurfer") || id.includes("node_modules/music-metadata")) return "vendor-audio";
           if (id.includes("node_modules/plyr") || id.includes("node_modules/mp4box")) return "vendor-video";
           if (id.includes("node_modules/opentype")) return "vendor-font";
+          if (id.includes("node_modules/fflate")) return "vendor-archive";
+          if (id.includes("node_modules/sql.js")) return "vendor-sqlite";
+          if (id.includes("node_modules/xlsx") || id.includes("node_modules/docx-preview") || id.includes("node_modules/jszip")) return "vendor-office";
+          if (id.includes("node_modules/ag-psd") || id.includes("node_modules/lottie-web")) return "vendor-graphics";
           if (id.includes("node_modules/react")) return "vendor-react";
         },
       },

@@ -1,6 +1,15 @@
 import type { ComponentType, LazyExoticComponent, ReactNode } from "react";
 
-export type ViewerCategory = "audio" | "video" | "model3d" | "font";
+export type ViewerCategory =
+  | "audio"
+  | "video"
+  | "model3d"
+  | "font"
+  | "archive"
+  | "database"
+  | "office"
+  | "graphics"
+  | "hex";
 
 export interface RandomAccessSource {
   readonly size: number;
