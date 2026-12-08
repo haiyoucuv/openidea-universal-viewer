@@ -155,13 +155,28 @@
 }
 
 .previewHead {
-  padding: 10px 14px;
+  padding: 7px 12px;
   border-bottom: 1px solid var(--ol-border);
   background: var(--ol-bg-elev);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
+}
+
+.previewHeadLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.previewHeadActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .previewTitle {
@@ -171,6 +186,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.nestedViewerHost {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.nestedStatus {
+  padding: 4px 12px;
+  border-top: 1px solid var(--ol-border);
+  background: var(--ol-bg-elev);
+  font-family: var(--ol-font-mono);
+  font-size: 11px;
+  color: var(--ol-fg-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .previewBody {

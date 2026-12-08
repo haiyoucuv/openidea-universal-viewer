@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ChevronDown,
@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { saveBytesToDisk } from "@/core/bridge";
 import { formatBytes, getExtension } from "@/core/format";
-import type { ViewerProps } from "@/core/types";
+import { getHexViewer, resolveViewer } from "@/core/registry";
+import type { LoadedFile, StatusInfo, ViewerProps } from "@/core/types";
 import { parseArchive, type ArchiveEntry } from "./parser";
 import {
   buildArchiveTree,
@@ -25,13 +26,12 @@ import {
 } from "./tree";
 import styles from "./ArchiveViewer.module.less";
 
-const IMAGE_MIME: Record<string, string> = {
+const RASTER_IMAGE_MIME: Record<string, string> = {
   png: "image/png",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   gif: "image/gif",
   webp: "image/webp",
-  svg: "image/svg+xml",
   ico: "image/x-icon",
   bmp: "image/bmp",
 };
@@ -47,30 +47,24 @@ function looksBinary(bytes: Uint8Array): boolean {
   return sample > 0 && nonPrintable / sample > 0.15;
 }
 
-function formatHexPreview(bytes: Uint8Array, maxBytes = 1024): string {
-  const len = Math.min(bytes.byteLength, maxBytes);
-  const lines: string[] = [];
-  for (let off = 0; off < len; off += 16) {
-    const hexParts: string[] = [];
-    let ascii = "";
-    for (let i = 0; i < 16; i++) {
-      if (off + i < len) {
-        const b = bytes[off + i];
-        hexParts.push(b.toString(16).padStart(2, "0"));
-        ascii += b >= 32 && b <= 126 ? String.fromCharCode(b) : ".";
-      } else {
-        hexParts.push("  ");
-      }
+function buildArchiveCompanions(entries: ArchiveEntry[], selected: ArchiveEntry): Map<string, Blob> {
+  const map = new Map<string, Blob>();
+  const dir = selected.path.includes("/")
+    ? selected.path.slice(0, selected.path.lastIndexOf("/") + 1)
+    : "";
+  for (const e of entries) {
+    if (e === selected) continue;
+    const blob = new Blob([e.data as BlobPart]);
+    map.set(e.name, blob);
+    if (dir && e.path.startsWith(dir)) {
+      map.set(e.path.slice(dir.length), blob);
     }
-    lines.push(`${off.toString(16).padStart(8, "0")}  ${hexParts.join(" ")}  |${ascii}|`);
+    map.set(e.path, blob);
   }
-  if (bytes.byteLength > maxBytes) {
-    lines.push(`… (${formatBytes(bytes.byteLength - maxBytes)} more)`);
-  }
-  return lines.join("\n");
+  return map;
 }
 
-export default function ArchiveViewer({ file, onToolbarChange, onStatusChange }: ViewerProps) {
+export default function ArchiveViewer({ file, dark, onToolbarChange, onStatusChange }: ViewerProps) {
   const { t } = useTranslation();
   const tRef = useRef(t);
   tRef.current = t;
@@ -80,12 +74,17 @@ export default function ArchiveViewer({ file, onToolbarChange, onStatusChange }:
   const [query, setQuery] = useState("");
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(() => new Set());
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [rasterUrl, setRasterUrl] = useState<string | null>(null);
+  const [nestedToolbar, setNestedToolbar] = useState<ReactNode>(null);
+  const [nestedStatus, setNestedStatus] = useState<StatusInfo | null>(null);
+  const [extraCompanions, setExtraCompanions] = useState<Map<string, Blob> | undefined>(undefined);
 
   useEffect(() => {
     setErrorMsg(null);
     setSelectedPath(null);
     setQuery("");
+    setNestedToolbar(null);
+    setNestedStatus(null);
     try {
       const parsed = parseArchive(file.ext, file.name, file.bytes);
       setEntries(parsed);
@@ -98,7 +97,6 @@ export default function ArchiveViewer({ file, onToolbarChange, onStatusChange }:
         parsed.find((e) => /readme|manifest\.mf|package\.json|plugin\.toml/i.test(e.path)) ??
         parsed[0];
 
-      // Auto-expand top-level folders (if few) + ancestors of the initially selected entry
       const initTree = buildArchiveTree(parsed);
       const nextExpanded = new Set<string>();
       const topDirs = initTree.filter((n) => n.isDir);
@@ -135,21 +133,71 @@ export default function ArchiveViewer({ file, onToolbarChange, onStatusChange }:
     [entries, selectedPath]
   );
 
+  // Reset nested viewer state when switching selected entry
   useEffect(() => {
-    if (!selectedEntry) {
-      setPreviewUrl(null);
-      return;
-    }
+    setNestedToolbar(null);
+    setNestedStatus(null);
+    setExtraCompanions(undefined);
+  }, [selectedPath]);
+
+  // Decide whether the selected entry should be rendered by a rich built-in viewer,
+  // a raster image preview, or an inline text viewer.
+  const nestedTarget = useMemo(() => {
+    if (!selectedEntry) return null;
     const ext = getExtension(selectedEntry.name);
-    const imgMime = IMAGE_MIME[ext];
-    if (!imgMime) {
-      setPreviewUrl(null);
+    if (RASTER_IMAGE_MIME[ext]) {
+      return { kind: "raster" as const, ext, mime: RASTER_IMAGE_MIME[ext] };
+    }
+    const matched = resolveViewer(ext);
+    if (matched) {
+      return { kind: "viewer" as const, ext, plugin: matched };
+    }
+    if (looksBinary(selectedEntry.data)) {
+      return { kind: "viewer" as const, ext, plugin: getHexViewer() };
+    }
+    return { kind: "text" as const, ext };
+  }, [selectedEntry]);
+
+  // Build LoadedFile object for nested rich viewer (including sibling companions for .gltf!)
+  const nestedFile = useMemo<LoadedFile | null>(() => {
+    if (!selectedEntry || nestedTarget?.kind !== "viewer") return null;
+    const ext = nestedTarget.ext;
+    let companions = extraCompanions;
+    if (!companions && ext === "gltf") {
+      companions = buildArchiveCompanions(entries, selectedEntry);
+    }
+    return {
+      name: selectedEntry.name,
+      ext,
+      size: selectedEntry.data.byteLength,
+      bytes: selectedEntry.data,
+      companions,
+    };
+  }, [selectedEntry, nestedTarget, entries, extraCompanions]);
+
+  useEffect(() => {
+    if (!selectedEntry || nestedTarget?.kind !== "raster") {
+      setRasterUrl(null);
       return;
     }
-    const url = URL.createObjectURL(new Blob([selectedEntry.data as BlobPart], { type: imgMime }));
-    setPreviewUrl(url);
+    const url = URL.createObjectURL(
+      new Blob([selectedEntry.data as BlobPart], { type: nestedTarget.mime })
+    );
+    setRasterUrl(url);
     return () => URL.revokeObjectURL(url);
-  }, [selectedEntry]);
+  }, [selectedEntry, nestedTarget]);
+
+  const handleNestedToolbar = useCallback((node: ReactNode) => {
+    setNestedToolbar(node);
+  }, []);
+
+  const handleNestedStatus = useCallback((info: StatusInfo) => {
+    setNestedStatus(info);
+  }, []);
+
+  const handleNestedCompanions = useCallback((next: Map<string, Blob>) => {
+    setExtraCompanions(next);
+  }, []);
 
   useEffect(() => {
     onToolbarChange(
@@ -197,33 +245,25 @@ export default function ArchiveViewer({ file, onToolbarChange, onStatusChange }:
     [entries]
   );
 
-  const renderedContent = useMemo(() => {
-    if (!selectedEntry || previewUrl) return null;
-    if (looksBinary(selectedEntry.data)) {
-      return { kind: "hex" as const, text: formatHexPreview(selectedEntry.data) };
-    }
+  const renderedText = useMemo(() => {
+    if (!selectedEntry || nestedTarget?.kind !== "text") return null;
     const maxChars = 250_000;
     const rawText = new TextDecoder("utf-8", { fatal: false }).decode(
       selectedEntry.data.byteLength > maxChars
         ? selectedEntry.data.subarray(0, maxChars)
         : selectedEntry.data
     );
-    const ext = getExtension(selectedEntry.name);
-    if (ext === "json" && selectedEntry.data.byteLength <= 150_000) {
+    if (nestedTarget.ext === "json" && selectedEntry.data.byteLength <= 150_000) {
       try {
-        return { kind: "text" as const, text: JSON.stringify(JSON.parse(rawText), null, 2) };
+        return JSON.stringify(JSON.parse(rawText), null, 2);
       } catch {
         // fall through
       }
     }
-    return {
-      kind: "text" as const,
-      text:
-        selectedEntry.data.byteLength > maxChars
-          ? `${rawText}\n\n… (${formatBytes(selectedEntry.data.byteLength - maxChars)} truncated)`
-          : rawText,
-    };
-  }, [selectedEntry, previewUrl]);
+    return selectedEntry.data.byteLength > maxChars
+      ? `${rawText}\n\n… (${formatBytes(selectedEntry.data.byteLength - maxChars)} truncated)`
+      : rawText;
+  }, [selectedEntry, nestedTarget]);
 
   if (errorMsg) {
     return (
@@ -232,6 +272,9 @@ export default function ArchiveViewer({ file, onToolbarChange, onStatusChange }:
       </div>
     );
   }
+
+  const NestedViewerComponent =
+    nestedTarget?.kind === "viewer" ? nestedTarget.plugin.component : null;
 
   return (
     <div className={styles.root} data-testid="archive-viewer">
@@ -305,7 +348,7 @@ export default function ArchiveViewer({ file, onToolbarChange, onStatusChange }:
             }
 
             const ext = getExtension(node.name);
-            const Icon = IMAGE_MIME[ext]
+            const Icon = RASTER_IMAGE_MIME[ext] || ext === "svg"
               ? FileImage
               : ["json", "xml", "js", "ts", "java", "rs", "py", "toml", "yml", "yaml", "html", "css"].includes(ext)
                 ? FileCode
@@ -333,18 +376,45 @@ export default function ArchiveViewer({ file, onToolbarChange, onStatusChange }:
         {selectedEntry ? (
           <>
             <div className={styles.previewHead}>
-              <span className={styles.previewTitle}>{selectedEntry.path}</span>
-              <span className={styles.entrySize}>{formatBytes(selectedEntry.size)}</span>
+              <div className={styles.previewHeadLeft}>
+                <span className={styles.previewTitle} title={selectedEntry.path}>
+                  {selectedEntry.path}
+                </span>
+                <span className={styles.entrySize}>{formatBytes(selectedEntry.size)}</span>
+              </div>
+              {nestedToolbar && <div className={styles.previewHeadActions}>{nestedToolbar}</div>}
             </div>
-            <div className={styles.previewBody}>
-              {previewUrl ? (
-                <div className={`${styles.imageWrap} ol-checker-bg`}>
-                  <img src={previewUrl} alt={selectedEntry.name} />
-                </div>
-              ) : (
-                <pre className={styles.codeBlock}>{renderedContent?.text ?? ""}</pre>
-              )}
-            </div>
+
+            {NestedViewerComponent && nestedFile ? (
+              <div className={styles.nestedViewerHost} data-testid="archive-nested-viewer">
+                <Suspense fallback={<div className={styles.emptyHint}>{t("app.loadingViewer")}</div>}>
+                  <NestedViewerComponent
+                    key={`${selectedEntry.path}-${nestedFile.size}-${nestedFile.companions?.size ?? 0}`}
+                    file={nestedFile}
+                    dark={dark}
+                    onToolbarChange={handleNestedToolbar}
+                    onStatusChange={handleNestedStatus}
+                    onReloadWithCompanions={handleNestedCompanions}
+                  />
+                </Suspense>
+                {nestedStatus && (
+                  <div className={styles.nestedStatus}>
+                    <span>{nestedStatus.left}</span>
+                    <span>{nestedStatus.right}</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className={styles.previewBody}>
+                {rasterUrl ? (
+                  <div className={`${styles.imageWrap} ol-checker-bg`}>
+                    <img src={rasterUrl} alt={selectedEntry.name} />
+                  </div>
+                ) : (
+                  <pre className={styles.codeBlock}>{renderedText ?? ""}</pre>
+                )}
+              </div>
+            )}
           </>
         ) : (
           <div className={styles.emptyHint}>
