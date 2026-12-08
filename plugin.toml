@@ -1,11 +1,11 @@
 id = "haiyoucuv.universal-viewer"
 name = "Universal File Viewer"
-version = "0.2.0"
-description = "All-in-one offline file previewer for OpenIDEA — Audio waveforms (WaveSurfer), streaming Video playback & frame snapshots (Plyr + MP4Box MSE), 3D Models (Three.js GLB/GLTF/OBJ/STL/FBX/PLY/DAE + Draco & animations), and Fonts (OpenType inspector), with auto-detected i18n."
+version = "0.3.0"
+description = "All-in-one offline file previewer for OpenIDEA — Audio (WaveSurfer + Spectrogram + ID3), streaming Video (Plyr + MP4Box MSE + SRT/VTT), 3D Models (Three.js + Hierarchy/Helpers/Morphs), Fonts (Glyph Inspector + Variable Axes), Archives/JARs, SQLite DB, Excel/Word Office, PSD/HDR/EXR/TGA/SVG/Lottie, and Hex Inspector."
 authors = ["haiyoucuv"]
 license = "MIT"
 homepage = "https://github.com/haiyoucuv/openidea-universal-viewer"
-change-notes = "0.2.0 — Renamed to Universal File Viewer (haiyoucuv.universal-viewer); added MP4/MOV on-demand MSE streaming playback, 6-way parallel range loading, and enhanced system locale auto-detection."
+change-notes = "0.3.0 — Massive expansion: added Archive/JAR explorer (fflate), SQLite browser (sql.js WASM), Excel/ODS & Word DOCX viewers, PSD layer inspector, HDR/EXR/TGA/SVG/Lottie viewers, virtualized Hex inspector, plus Audio spectrogram/ID3/WAV export, Video Media Info/SRT/storyboard, 3D hierarchy/clay/UV/lights/helpers, and Font Glyph Grid/variable axes."
 categories = ["tools"]
 icon = "icons/omnilens.svg"
 icon-dark = "icons/omnilens_dark.svg"

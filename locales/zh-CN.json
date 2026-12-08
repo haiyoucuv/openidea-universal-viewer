@@ -10,5 +10,5 @@
   "PSD / HDR / Lottie Preview": "PSD / 专业贴图 / Lottie 动效预览",
   "SVG Visual Preview": "SVG 矢量图预览",
   "Hex Binary Inspector": "十六进制二进制查看器",
-  "All-in-one offline file previewer for OpenIDEA — Audio waveforms (WaveSurfer), streaming Video playback & frame snapshots (Plyr + MP4Box MSE), 3D Models (Three.js GLB/GLTF/OBJ/STL/FBX/PLY/DAE + Draco & animations), and Fonts (OpenType inspector), with auto-detected i18n.": "OpenIDEA 全离线万能文件预览器：内置专业音频波形（WaveSurfer）、MP4/MOV 流式秒开视频与逐帧截图（Plyr + MP4Box MSE）、Three.js 3D 模型与骨骼动画预览（GLB/GLTF/OBJ/STL/FBX/PLY/DAE + Draco）、字体元数据与样张预览（OpenType），自动识别语言环境并支持随时扩展新格式。"
+  "All-in-one offline file previewer for OpenIDEA — Audio (WaveSurfer + Spectrogram + ID3), streaming Video (Plyr + MP4Box MSE + SRT/VTT), 3D Models (Three.js + Hierarchy/Helpers/Morphs), Fonts (Glyph Inspector + Variable Axes), Archives/JARs, SQLite DB, Excel/Word Office, PSD/HDR/EXR/TGA/SVG/Lottie, and Hex Inspector.": "OpenIDEA 全离线万能文件预览器：内置音频波形/频谱/封面与 WAV 裁剪、MP4/MOV 流式秒开与外挂字幕/九宫格、Three.js 3D 模型与节点树/白模/UV/灯光/变形、字体字形浏览器与可变轴、压缩包/JAR 免解压浏览、SQLite 数据库查询、Excel/Word 文档、PSD 图层/HDR/EXR/TGA/SVG/Lottie 动效以及虚拟滚动十六进制查看器，自动识别多语言。"
 }
