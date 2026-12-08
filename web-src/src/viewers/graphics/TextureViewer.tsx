@@ -32,8 +32,16 @@ function halfToFloat(h: number): number {
 function decodeRawTexture(ext: string, bytes: Uint8Array): DecodedTexture {
   const buf = bytes.slice().buffer;
   if (ext === "tga") {
-    const tex = new TGALoader().parse(buf);
-    const img = tex.image as { width: number; height: number; data: Uint8Array };
+    const raw = new TGALoader().parse(buf) as unknown as {
+      width?: number;
+      height?: number;
+      data?: Uint8Array;
+      image?: { width: number; height: number; data: Uint8Array };
+    };
+    const img = raw.image ?? raw;
+    if (!img.width || !img.height || !img.data) {
+      throw new Error("Invalid TGA texture payload");
+    }
     const count = img.width * img.height;
     const pixels = new Float32Array(count * 4);
     for (let i = 0; i < count * 4; i++) {

@@ -1,11 +1,11 @@
 id = "haiyoucuv.universal-viewer"
 name = "Universal File Viewer"
-version = "0.3.3"
+version = "0.3.4"
 description = "All-in-one offline file previewer for OpenIDEA: Audio (MP3/WAV/FLAC waveform & spectrogram), streaming Video (MP4/MOV/WebM/MKV + subtitles), 3D Models (GLB/GLTF/FBX/OBJ/STL), Archives (ZIP/JAR/TAR), SQLite DB, Office (Excel XLSX/Word DOCX), PSD/HDR/EXR/TGA/SVG/Lottie, Fonts (TTF/OTF/WOFF2), and Hex."
 authors = ["haiyoucuv"]
 license = "MIT"
 homepage = "https://github.com/haiyoucuv/openidea-universal-viewer"
-change-notes = "0.3.3 — Archive Explorer now mounts matching built-in viewers directly inside the preview pane (Audio, Video, 3D + auto-resolved GLTF companions, Fonts, SQLite, Office, PSD/SVG/HDR/Lottie, Hex, and nested archives)."
+change-notes = "0.3.4 — Fixed TGA texture decoding in TextureViewer (read width/height/data directly from TGALoader.parse() result) and added valid-TGA regression verification."
 categories = ["tools"]
 icon = "icons/omnilens.svg"
 icon-dark = "icons/omnilens_dark.svg"
