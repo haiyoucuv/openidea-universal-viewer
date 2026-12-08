@@ -1,0 +1,146 @@
+.root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+.stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+}
+
+.darkBg {
+  background: #12151d;
+}
+
+.lightBg {
+  background: #f1f5f9;
+}
+
+.canvasFrame {
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+  transform-origin: center center;
+  display: block;
+}
+
+.sidebar {
+  width: 260px;
+  max-width: 38%;
+  flex-shrink: 0;
+  border-left: 1px solid var(--ol-border);
+  background: var(--ol-bg-elev);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sideHead {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ol-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ol-fg-strong);
+  display: flex;
+  justify-content: space-between;
+}
+
+.layerList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.layerRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--ol-fg);
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--ol-accent) 10%, transparent);
+  }
+}
+
+.layerActive {
+  background: color-mix(in srgb, var(--ol-accent) 18%, transparent);
+  color: var(--ol-fg-strong);
+}
+
+.layerHidden {
+  opacity: 0.45;
+}
+
+.layerName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eyeBtn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.lottieStage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lottieBox {
+  width: min(460px, 85%);
+  height: min(460px, 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lottieBar {
+  padding: 10px 16px;
+  border-top: 1px solid var(--ol-border);
+  background: var(--ol-bg-elev);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mono {
+  font-family: var(--ol-font-mono);
+  font-size: 11.5px;
+  color: var(--ol-fg-muted);
+}
+
+.centerMsg {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ol-fg-muted);
+  font-size: 13px;
+}

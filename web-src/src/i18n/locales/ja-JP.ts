@@ -150,6 +150,13 @@ const jaJP = {
       docxReady: "Word 文書を表示しました",
       parseError: "ドキュメント解析エラー",
     },
+    graphics: {
+      title: "画像・テクスチャ・アニメーション",
+      layers: "レイヤー",
+      exportPng: "PNG 出力",
+      exportLayer: "選択レイヤー出力",
+      parseError: "アセットの解析に失敗しました",
+    },
   },
 } as const;
 

@@ -150,6 +150,13 @@ const enUS = {
       docxReady: "Word document rendered",
       parseError: "Failed to parse document",
     },
+    graphics: {
+      title: "Graphics & Animation Viewer",
+      layers: "Layers",
+      exportPng: "Export PNG",
+      exportLayer: "Export Layer",
+      parseError: "Failed to parse asset",
+    },
   },
 } as const;
 

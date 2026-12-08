@@ -73,3 +73,21 @@ priority = "default"
 layout = "tab"
 binary = true
 web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "graphics-viewer"
+title = "PSD / HDR / Lottie Preview"
+patterns = ["*.psd", "*.psb", "*.tga", "*.exr", "*.hdr", "*.lottie"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "svg-viewer"
+title = "SVG Visual Preview"
+patterns = ["*.svg"]
+priority = "option"
+layout = "tab"
+binary = true
+web = "web/index.html"

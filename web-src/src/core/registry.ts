@@ -60,6 +60,13 @@ export const VIEWER_PLUGINS: readonly ViewerPlugin[] = [
     extensions: ["xlsx", "xls", "xlsm", "ods", "docx"],
     component: lazy(() => import("@/viewers/office")),
   },
+  {
+    id: "graphics",
+    category: "graphics",
+    titleKey: "viewers.graphics.title",
+    extensions: ["psd", "psb", "tga", "exr", "hdr", "svg", "lottie"],
+    component: lazy(() => import("@/viewers/graphics")),
+  },
 ];
 
 export function resolveViewer(ext: string): ViewerPlugin | undefined {

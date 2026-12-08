@@ -7,5 +7,7 @@
   "Archive Explorer": "压缩包 / JAR 浏览",
   "SQLite Browser": "SQLite 数据库浏览",
   "Office Preview": "Office 表格与文档预览",
+  "PSD / HDR / Lottie Preview": "PSD / 专业贴图 / Lottie 动效预览",
+  "SVG Visual Preview": "SVG 矢量图预览",
   "All-in-one offline file previewer for OpenIDEA — Audio waveforms (WaveSurfer), streaming Video playback & frame snapshots (Plyr + MP4Box MSE), 3D Models (Three.js GLB/GLTF/OBJ/STL/FBX/PLY/DAE + Draco & animations), and Fonts (OpenType inspector), with auto-detected i18n.": "OpenIDEA 全离线万能文件预览器：内置专业音频波形（WaveSurfer）、MP4/MOV 流式秒开视频与逐帧截图（Plyr + MP4Box MSE）、Three.js 3D 模型与骨骼动画预览（GLB/GLTF/OBJ/STL/FBX/PLY/DAE + Draco）、字体元数据与样张预览（OpenType），自动识别语言环境并支持随时扩展新格式。"
 }

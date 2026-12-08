@@ -150,6 +150,13 @@ const zhCN = {
       docxReady: "Word 文档渲染完成",
       parseError: "文档解析失败",
     },
+    graphics: {
+      title: "专业图像与动效预览",
+      layers: "图层",
+      exportPng: "导出 PNG",
+      exportLayer: "导出选中图层",
+      parseError: "图像或动效解析失败",
+    },
   },
 } as const;
 
