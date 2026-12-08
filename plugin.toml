@@ -64,3 +64,12 @@ priority = "default"
 layout = "tab"
 binary = true
 web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "office-viewer"
+title = "Office Preview"
+patterns = ["*.xlsx", "*.xls", "*.xlsm", "*.ods", "*.docx"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"

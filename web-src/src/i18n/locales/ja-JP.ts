@@ -140,6 +140,16 @@ const jaJP = {
       rows: "件",
       status: "SQLite · {{tables}} テーブル",
     },
+    office: {
+      title: "Office ドキュメントビューアー",
+      searchCells: "セルを検索…",
+      rows: "行",
+      cols: "列",
+      exportCsv: "CSV 出力",
+      sheetStatus: "{{sheets}} シート · 表示中: {{active}}",
+      docxReady: "Word 文書を表示しました",
+      parseError: "ドキュメント解析エラー",
+    },
   },
 } as const;
 

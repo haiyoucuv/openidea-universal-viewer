@@ -53,6 +53,13 @@ export const VIEWER_PLUGINS: readonly ViewerPlugin[] = [
     extensions: ["sqlite", "sqlite3", "db", "db3", "s3db"],
     component: lazy(() => import("@/viewers/database")),
   },
+  {
+    id: "office",
+    category: "office",
+    titleKey: "viewers.office.title",
+    extensions: ["xlsx", "xls", "xlsm", "ods", "docx"],
+    component: lazy(() => import("@/viewers/office")),
+  },
 ];
 
 export function resolveViewer(ext: string): ViewerPlugin | undefined {

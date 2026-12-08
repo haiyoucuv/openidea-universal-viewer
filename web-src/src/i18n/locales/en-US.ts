@@ -140,6 +140,16 @@ const enUS = {
       rows: "rows",
       status: "SQLite · {{tables}} tables",
     },
+    office: {
+      title: "Office Document Viewer",
+      searchCells: "Search cells…",
+      rows: "rows",
+      cols: "cols",
+      exportCsv: "Export CSV",
+      sheetStatus: "{{sheets}} sheets · Active: {{active}}",
+      docxReady: "Word document rendered",
+      parseError: "Failed to parse document",
+    },
   },
 } as const;
 

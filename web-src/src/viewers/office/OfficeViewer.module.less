@@ -1,0 +1,138 @@
+.root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.filterBar {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ol-border);
+  background: var(--ol-bg-elev);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.searchInput {
+  width: 260px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ol-border);
+  background: var(--ol-bg-input);
+  color: var(--ol-fg-strong);
+  font-size: 12.5px;
+  outline: none;
+  user-select: text;
+
+  &:focus {
+    border-color: var(--ol-accent);
+  }
+}
+
+.metaText {
+  font-family: var(--ol-font-mono);
+  font-size: 11.5px;
+  color: var(--ol-fg-muted);
+}
+
+.gridWrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ol-font-mono);
+  font-size: 12px;
+
+  th,
+  td {
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--ol-border);
+    border-right: 1px solid var(--ol-border);
+    text-align: left;
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: text;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--ol-bg-elev);
+    color: var(--ol-fg-strong);
+    font-weight: 600;
+  }
+
+  tbody tr:hover td {
+    background: color-mix(in srgb, var(--ol-accent) 8%, transparent);
+  }
+}
+
+.rowIdx {
+  color: var(--ol-fg-muted);
+  background: var(--ol-bg-elev);
+  text-align: right !important;
+  width: 44px;
+}
+
+.sheetBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--ol-border);
+  background: var(--ol-bg-elev);
+}
+
+.sheetTabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.docxStage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+  background: var(--ol-bg-input);
+  display: flex;
+  justify-content: center;
+}
+
+.docxPaper {
+  transform-origin: top center;
+  width: max-content;
+  max-width: 100%;
+
+  :global(.docx-wrapper) {
+    background: transparent !important;
+    padding: 0 !important;
+  }
+
+  :global(.docx-wrapper > section.docx) {
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    border-radius: 4px;
+    margin-bottom: 18px !important;
+  }
+}
+
+.centerMsg {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ol-fg-muted);
+  font-size: 13px;
+}

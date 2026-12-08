@@ -140,6 +140,16 @@ const zhCN = {
       rows: "行",
       status: "SQLite · {{tables}} 张表",
     },
+    office: {
+      title: "Office 文档预览",
+      searchCells: "搜索单元格内容…",
+      rows: "行",
+      cols: "列",
+      exportCsv: "导出 CSV",
+      sheetStatus: "{{sheets}} 个工作表 · 当前: {{active}}",
+      docxReady: "Word 文档渲染完成",
+      parseError: "文档解析失败",
+    },
   },
 } as const;
 
