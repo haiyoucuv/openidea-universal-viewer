@@ -65,3 +65,51 @@
     transform: scaleX(-1);
   }
 }
+
+.infoPanel {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 12;
+  width: 280px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(10px);
+  color: #e2e8f0;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.infoTitle {
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.infoRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--ol-font-mono);
+  font-size: 11px;
+}
+
+.infoKey {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.infoVal {
+  color: #f8fafc;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

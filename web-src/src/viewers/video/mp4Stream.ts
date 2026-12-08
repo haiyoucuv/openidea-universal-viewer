@@ -8,6 +8,13 @@ export interface StreamStats {
   width: number;
   height: number;
   duration: number;
+  videoCodec?: string;
+  audioCodec?: string;
+  fps?: number;
+  bitrateKbps?: number;
+  audioSampleRate?: number;
+  audioChannels?: number;
+  brands?: string[];
 }
 
 interface TopBox {
@@ -285,16 +292,28 @@ export class Mp4StreamController {
   private emitStats(): void {
     if (!this.onStats) return;
     const v = this.movieInfo?.videoTracks[0];
+    const a = this.movieInfo?.audioTracks[0];
     const dur =
       this.movieInfo && this.movieInfo.timescale > 0
         ? this.movieInfo.duration / this.movieInfo.timescale
         : 0;
+    const vDur = v && v.timescale > 0 ? v.duration / v.timescale : dur;
+    const fps = v && v.nb_samples > 0 && vDur > 0 ? +(v.nb_samples / vDur).toFixed(2) : undefined;
+    const bitrateKbps = dur > 0 ? Math.round((this.source.size * 8) / dur / 1000) : undefined;
+
     this.onStats({
       bytesRead: Math.min(this.bytesRead, this.source.size),
       totalBytes: this.source.size,
-      width: v?.track_width ?? this.videoEl.videoWidth ?? 0,
-      height: v?.track_height ?? this.videoEl.videoHeight ?? 0,
+      width: v?.video?.width ?? v?.track_width ?? this.videoEl.videoWidth ?? 0,
+      height: v?.video?.height ?? v?.track_height ?? this.videoEl.videoHeight ?? 0,
       duration: dur,
+      videoCodec: v?.codec,
+      audioCodec: a?.codec,
+      fps,
+      bitrateKbps,
+      audioSampleRate: a?.audio?.sample_rate,
+      audioChannels: a?.audio?.channel_count,
+      brands: this.movieInfo?.brands,
     });
   }
 
