@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import WaveSurfer from "wavesurfer.js";
+import TimelinePlugin from "wavesurfer.js/dist/plugins/timeline.esm.js";
+import SpectrogramPlugin from "wavesurfer.js/dist/plugins/spectrogram.esm.js";
+import { parseBuffer } from "music-metadata";
 import {
+  Activity,
+  Download,
+  Music,
   Play,
   Pause,
   RotateCcw,
@@ -12,8 +18,10 @@ import {
   ZoomIn,
   Scissors,
 } from "lucide-react";
-import { formatBytes, formatTime } from "@/core/format";
+import { saveBytesToDisk } from "@/core/bridge";
+import { formatBytes, formatTime, stripExtension } from "@/core/format";
 import type { ViewerProps } from "@/core/types";
+import { encodeAudioBufferToWav } from "./wavEncode";
 import styles from "./AudioViewer.module.less";
 
 const AUDIO_MIME: Record<string, string> = {
@@ -28,12 +36,25 @@ const AUDIO_MIME: Record<string, string> = {
   weba: "audio/webm",
 };
 
+interface AudioTags {
+  title?: string;
+  artist?: string;
+  album?: string;
+  year?: number;
+  codec?: string;
+  bitsPerSample?: number;
+  lossless?: boolean;
+  coverUrl?: string;
+}
+
 export default function AudioViewer({ file, dark, onToolbarChange, onStatusChange }: ViewerProps) {
   const { t } = useTranslation();
   const tRef = useRef(t);
   tRef.current = t;
   const waveHostRef = useRef<HTMLDivElement>(null);
+  const specHostRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WaveSurfer | null>(null);
+  const specPluginRef = useRef<SpectrogramPlugin | null>(null);
 
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -43,9 +64,13 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
   const [rate, setRate] = useState(1);
   const [loop, setLoop] = useState(false);
   const [zoom, setZoom] = useState(0);
+  const [showSpec, setShowSpec] = useState(false);
   const [loopA, setLoopA] = useState<number | null>(null);
   const [loopB, setLoopB] = useState<number | null>(null);
-  const [metaText, setMetaText] = useState(() => `${formatBytes(file.bytes.byteLength)} · ${t("viewers.audio.decoding")}`);
+  const [tags, setTags] = useState<AudioTags | null>(null);
+  const [metaText, setMetaText] = useState(
+    () => `${formatBytes(file.bytes.byteLength)} · ${t("viewers.audio.decoding")}`
+  );
   const [errorText, setErrorText] = useState<string | null>(null);
 
   const loopRef = useRef(loop);
@@ -54,6 +79,42 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
   loopRef.current = loop;
   loopARef.current = loopA;
   loopBRef.current = loopB;
+
+  // Parse ID3 / FLAC / Vorbis / MP4 tags + embedded cover art
+  useEffect(() => {
+    let cancelled = false;
+    let coverUrl: string | undefined;
+
+    (async () => {
+      try {
+        const mime = AUDIO_MIME[file.ext];
+        const parsed = await parseBuffer(file.bytes, mime ? { mimeType: mime } : undefined);
+        if (cancelled) return;
+        const pic = parsed.common.picture?.[0];
+        if (pic && pic.data?.byteLength) {
+          const blob = new Blob([new Uint8Array(pic.data)], { type: pic.format || "image/jpeg" });
+          coverUrl = URL.createObjectURL(blob);
+        }
+        setTags({
+          title: parsed.common.title,
+          artist: parsed.common.artist,
+          album: parsed.common.album,
+          year: parsed.common.year,
+          codec: parsed.format.codec,
+          bitsPerSample: parsed.format.bitsPerSample,
+          lossless: parsed.format.lossless,
+          coverUrl,
+        });
+      } catch {
+        // Optional metadata; ignore if container has no tags
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (coverUrl) URL.revokeObjectURL(coverUrl);
+    };
+  }, [file]);
 
   useEffect(() => {
     const container = waveHostRef.current;
@@ -68,7 +129,7 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
 
     const ws = WaveSurfer.create({
       container,
-      height: 156,
+      height: 148,
       waveColor: dark ? "rgba(148, 155, 168, 0.38)" : "rgba(98, 107, 124, 0.35)",
       progressColor: accent,
       cursorColor: dark ? "#ffffff" : "#0f172a",
@@ -78,6 +139,15 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
       barRadius: 2,
       normalize: true,
       url,
+      plugins: [
+        TimelinePlugin.create({
+          height: 20,
+          style: {
+            fontSize: "10px",
+            color: dark ? "#94a3b8" : "#64748b",
+          },
+        }),
+      ],
     });
     wsRef.current = ws;
 
@@ -128,12 +198,57 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
     });
 
     return () => {
+      specPluginRef.current = null;
       ws.destroy();
       wsRef.current = null;
       URL.revokeObjectURL(url);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file, onStatusChange]);
+
+  // Dynamically mount/unmount Spectrogram plugin on toggle
+  useEffect(() => {
+    const ws = wsRef.current;
+    const host = specHostRef.current;
+    if (!ws || !host) return;
+
+    if (showSpec && duration > 0) {
+      host.innerHTML = "";
+      try {
+        const plugin = SpectrogramPlugin.create({
+          container: host,
+          labels: true,
+          height: 112,
+          fftSamples: 512,
+          labelsBackground: dark ? "rgba(15, 23, 42, 0.72)" : "rgba(255, 255, 255, 0.78)",
+          labelsColor: dark ? "#e2e8f0" : "#0f172a",
+        });
+        ws.registerPlugin(plugin);
+        specPluginRef.current = plugin;
+      } catch {
+        // Ignore if audio buffer unavailable
+      }
+    } else if (specPluginRef.current) {
+      try {
+        specPluginRef.current.destroy();
+      } catch {
+        // ignore
+      }
+      specPluginRef.current = null;
+      host.innerHTML = "";
+    }
+
+    return () => {
+      if (specPluginRef.current) {
+        try {
+          specPluginRef.current.destroy();
+        } catch {
+          // ignore
+        }
+        specPluginRef.current = null;
+      }
+    };
+  }, [showSpec, duration, dark]);
 
   useEffect(() => {
     const ws = wsRef.current;
@@ -148,15 +263,11 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
   }, [dark]);
 
   useEffect(() => {
-    const ws = wsRef.current;
-    if (!ws) return;
-    ws.setPlaybackRate(rate);
+    wsRef.current?.setPlaybackRate(rate);
   }, [rate]);
 
   useEffect(() => {
-    const ws = wsRef.current;
-    if (!ws) return;
-    ws.setVolume(muted ? 0 : volume);
+    wsRef.current?.setVolume(muted ? 0 : volume);
   }, [volume, muted]);
 
   useEffect(() => {
@@ -169,7 +280,6 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
     }
   }, [zoom, duration]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement) return;
@@ -192,7 +302,7 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const handleToggleAB = () => {
+  const handleToggleAB = useCallback(() => {
     const ws = wsRef.current;
     if (!ws) return;
     if (loopA === null) {
@@ -211,12 +321,32 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
       setLoopA(null);
       setLoopB(null);
     }
-  };
+  }, [loopA, loopB]);
 
-  // Sync top toolbar actions
+  const handleExportWav = useCallback(async () => {
+    const buf = wsRef.current?.getDecodedData();
+    if (!buf) return;
+    const start = loopA ?? 0;
+    const end = loopB ?? buf.duration;
+    const wavBytes = encodeAudioBufferToWav(buf, start, end);
+    const suffix = loopA !== null && loopB !== null ? `_${Math.round(start)}s-${Math.round(end)}s` : "";
+    await saveBytesToDisk(`${stripExtension(file.name)}${suffix}.wav`, wavBytes, [
+      { name: "WAV Audio", extensions: ["wav"] },
+    ]);
+  }, [file.name, loopA, loopB]);
+
   useEffect(() => {
     onToolbarChange(
       <div className="ol-group">
+        <button
+          type="button"
+          className={`ol-btn ${showSpec ? "active" : ""}`}
+          onClick={() => setShowSpec((v) => !v)}
+        >
+          <Activity size={13} />
+          {t("viewers.audio.spectrogram")}
+        </button>
+
         <button
           type="button"
           className={`ol-btn ${loop ? "active" : ""}`}
@@ -239,6 +369,18 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
               : t("viewers.audio.abClear")}
         </button>
 
+        <button
+          type="button"
+          className="ol-btn"
+          disabled={duration <= 0}
+          onClick={() => void handleExportWav()}
+        >
+          <Download size={13} />
+          {loopA !== null && loopB !== null
+            ? t("viewers.audio.exportClip")
+            : t("viewers.audio.exportWav")}
+        </button>
+
         <div className="ol-sep" />
 
         <label className="ol-slider-label">
@@ -250,7 +392,7 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
             step={10}
             value={zoom}
             onChange={(e) => setZoom(Number(e.target.value))}
-            style={{ width: 72 }}
+            style={{ width: 68 }}
             aria-label={t("viewers.audio.zoom")}
           />
         </label>
@@ -270,16 +412,37 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
       </div>
     );
     return () => onToolbarChange(null);
-  }, [loop, loopA, loopB, zoom, rate, t, onToolbarChange]);
+  }, [showSpec, loop, loopA, loopB, zoom, rate, duration, handleToggleAB, handleExportWav, t, onToolbarChange]);
+
+  const subtitleParts = [tags?.artist, tags?.album, tags?.year ? String(tags.year) : undefined].filter(
+    Boolean
+  );
+  const extraCodec = [
+    tags?.codec,
+    tags?.bitsPerSample ? `${tags.bitsPerSample}-bit` : undefined,
+    tags?.lossless ? "Lossless" : undefined,
+  ].filter(Boolean);
 
   return (
     <div className={styles.root}>
       <div className={styles.card}>
         <div className={styles.header}>
-          <div className={styles.titleBlock}>
-            <div className={styles.title}>{file.name}</div>
-            <div className={errorText ? styles.errorMeta : styles.meta}>
-              {errorText ?? metaText}
+          <div className={styles.identity}>
+            {tags?.coverUrl ? (
+              <img src={tags.coverUrl} alt="" className={styles.cover} />
+            ) : (
+              <div className={styles.coverPlaceholder}>
+                <Music size={22} />
+              </div>
+            )}
+            <div className={styles.titleBlock}>
+              <div className={styles.title}>{tags?.title || file.name}</div>
+              {subtitleParts.length > 0 && (
+                <div className={styles.subTags}>{subtitleParts.join(" · ")}</div>
+              )}
+              <div className={errorText ? styles.errorMeta : styles.meta}>
+                {errorText ?? [metaText, ...extraCodec].join(" · ")}
+              </div>
             </div>
           </div>
           {loopA !== null && (
@@ -291,6 +454,7 @@ export default function AudioViewer({ file, dark, onToolbarChange, onStatusChang
 
         <div className={styles.waveBox}>
           <div ref={waveHostRef} />
+          <div ref={specHostRef} className={showSpec ? styles.specBox : undefined} />
         </div>
 
         <div className={styles.controls}>

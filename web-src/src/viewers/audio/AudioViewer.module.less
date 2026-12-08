@@ -4,26 +4,56 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 20px 24px;
   overflow-y: auto;
 }
 
 .card {
-  width: min(880px, 100%);
+  width: min(940px, 100%);
   background: var(--ol-bg-elev);
   border: 1px solid var(--ol-border);
   border-radius: 14px;
-  padding: 22px 24px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cover {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--ol-border);
+  background: var(--ol-bg-input);
+}
+
+.coverPlaceholder {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ol-accent) 14%, transparent);
+  color: var(--ol-accent);
+  border: 1px solid color-mix(in srgb, var(--ol-accent) 26%, transparent);
 }
 
 .titleBlock {
@@ -39,10 +69,19 @@
   white-space: nowrap;
 }
 
+.subTags {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ol-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .meta {
   margin-top: 4px;
   font-family: var(--ol-font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ol-fg-muted);
 }
 
@@ -55,7 +94,7 @@
 .abTag {
   font-family: var(--ol-font-mono);
   font-size: 11.5px;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 5px;
   background: color-mix(in srgb, var(--ol-accent) 18%, transparent);
   color: var(--ol-accent);
@@ -64,11 +103,18 @@
 
 .waveBox {
   width: 100%;
-  padding: 12px 10px;
+  padding: 12px 10px 8px;
   border-radius: 10px;
   background: var(--ol-bg-input);
   border: 1px solid var(--ol-border);
   overflow-x: auto;
+}
+
+.specBox {
+  margin-top: 8px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--ol-border);
 }
 
 .controls {
