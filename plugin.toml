@@ -91,3 +91,12 @@ priority = "option"
 layout = "tab"
 binary = true
 web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "hex-viewer"
+title = "Hex Binary Inspector"
+patterns = ["*.bin", "*.dat", "*.wasm", "*.class", "*.pyc", "*.exe", "*.dll", "*.so", "*.dylib", "*.o", "*.rom", "*.elf"]
+priority = "option"
+layout = "tab"
+binary = true
+web = "web/index.html"

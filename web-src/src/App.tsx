@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { useTranslation } from "react-i18next";
 import { createLocalFileSource, getBridge, loadOpenideaFile, subscribeTheme } from "@/core/bridge";
 import { formatBytes, getExtension } from "@/core/format";
-import { resolveViewer, supportsStreaming } from "@/core/registry";
+import { getHexViewer, resolveViewer, supportsStreaming } from "@/core/registry";
 import type { LoadedFile, StatusInfo } from "@/core/types";
 import { Toolbar } from "@/components/Toolbar";
 import { StatusBar } from "@/components/StatusBar";
@@ -161,7 +161,7 @@ export function App() {
   }, [handlePickedFiles]);
 
   const activeFile = phase.kind === "ready" ? phase.file : null;
-  const plugin = activeFile ? resolveViewer(activeFile.ext) : undefined;
+  const plugin = activeFile ? (resolveViewer(activeFile.ext) ?? getHexViewer()) : undefined;
   const ViewerComponent = plugin?.component;
 
   return (

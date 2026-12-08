@@ -157,6 +157,12 @@ const zhCN = {
       exportLayer: "导出选中图层",
       parseError: "图像或动效解析失败",
     },
+    hex: {
+      title: "十六进制查看器",
+      inspector: "数据解析器",
+      findNext: "查找",
+      jump: "跳转",
+    },
   },
 } as const;
 

@@ -157,6 +157,12 @@ const jaJP = {
       exportLayer: "選択レイヤー出力",
       parseError: "アセットの解析に失敗しました",
     },
+    hex: {
+      title: "バイナリ Hex ビューアー",
+      inspector: "データインスペクタ",
+      findNext: "検索",
+      jump: "移動",
+    },
   },
 } as const;
 

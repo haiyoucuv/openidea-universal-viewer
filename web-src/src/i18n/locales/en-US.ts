@@ -157,6 +157,12 @@ const enUS = {
       exportLayer: "Export Layer",
       parseError: "Failed to parse asset",
     },
+    hex: {
+      title: "Hex Inspector",
+      inspector: "Data Inspector",
+      findNext: "Find",
+      jump: "Go",
+    },
   },
 } as const;
 

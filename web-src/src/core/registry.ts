@@ -67,11 +67,22 @@ export const VIEWER_PLUGINS: readonly ViewerPlugin[] = [
     extensions: ["psd", "psb", "tga", "exr", "hdr", "svg", "lottie"],
     component: lazy(() => import("@/viewers/graphics")),
   },
+  {
+    id: "hex",
+    category: "hex",
+    titleKey: "viewers.hex.title",
+    extensions: ["bin", "dat", "wasm", "class", "pyc", "exe", "dll", "so", "dylib", "o", "rom", "elf"],
+    component: lazy(() => import("@/viewers/hex")),
+  },
 ];
 
 export function resolveViewer(ext: string): ViewerPlugin | undefined {
   const normalized = ext.toLowerCase();
   return VIEWER_PLUGINS.find((plugin) => plugin.extensions.includes(normalized));
+}
+
+export function getHexViewer(): ViewerPlugin {
+  return VIEWER_PLUGINS.find((p) => p.id === "hex")!;
 }
 
 export function supportsStreaming(ext: string): boolean {
