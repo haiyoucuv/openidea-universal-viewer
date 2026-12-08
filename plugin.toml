@@ -1,0 +1,49 @@
+id = "haiyoucuv.universal-viewer"
+name = "Universal File Viewer"
+version = "0.2.0"
+description = "All-in-one offline file previewer for OpenIDEA — Audio waveforms (WaveSurfer), streaming Video playback & frame snapshots (Plyr + MP4Box MSE), 3D Models (Three.js GLB/GLTF/OBJ/STL/FBX/PLY/DAE + Draco & animations), and Fonts (OpenType inspector), with auto-detected i18n."
+authors = ["haiyoucuv"]
+license = "MIT"
+repository = "https://github.com/haiyoucuv/openidea-universal-viewer"
+homepage = "https://github.com/haiyoucuv/openidea-universal-viewer"
+change-notes = "0.2.0 — Renamed to Universal File Viewer (haiyoucuv.universal-viewer); added MP4/MOV on-demand MSE streaming playback, 6-way parallel range loading, and enhanced system locale auto-detection."
+categories = ["tools"]
+icon = "icons/omnilens.svg"
+icon-dark = "icons/omnilens_dark.svg"
+engines.openidea = "^1.16"
+
+[[contributes.customEditors]]
+id = "audio-viewer"
+title = "Audio Preview"
+patterns = ["*.mp3", "*.wav", "*.ogg", "*.flac", "*.m4a", "*.aac", "*.opus", "*.weba", "*.oga"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "video-viewer"
+title = "Video Preview"
+patterns = ["*.mp4", "*.webm", "*.mov", "*.m4v", "*.ogv", "*.mkv"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "model3d-viewer"
+title = "3D Model Preview"
+patterns = ["*.glb", "*.gltf", "*.obj", "*.stl", "*.fbx", "*.ply", "*.dae"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "font-viewer"
+title = "Font Preview"
+patterns = ["*.ttf", "*.otf", "*.woff", "*.woff2"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"

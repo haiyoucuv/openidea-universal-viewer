@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+web-src/node_modules/
+
+# Build & package outputs
+web/
+dist/
+*.oiplugin
+
+# Signing private keys (NEVER commit!)
+*.key
+*.pem
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

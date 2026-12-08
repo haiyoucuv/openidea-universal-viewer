@@ -1,0 +1,67 @@
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.fallbackBanner {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.darkStage {
+  background: #0b0d12;
+}
+
+.actual {
+  overflow: auto;
+  align-items: flex-start;
+  justify-content: flex-start;
+
+  :global(.plyr) {
+    max-height: none !important;
+    max-width: none !important;
+  }
+}
+
+.playerWrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  :global(.plyr) {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  :global(.plyr video) {
+    max-height: calc(100vh - 96px);
+    object-fit: contain;
+  }
+}
+
+.mirrored {
+  :global(.plyr video) {
+    transform: scaleX(-1);
+  }
+}

@@ -1,0 +1,57 @@
+import { lazy } from "react";
+import type { ViewerPlugin } from "./types";
+
+/**
+ * Central extensible registry for all Universal File Viewer previewers.
+ *
+ * To add a new file format in the future:
+ * 1. Create `src/viewers/<your-format>/index.tsx` exporting a default React component (`ViewerProps`).
+ * 2. Register an entry in `VIEWER_PLUGINS` below.
+ * 3. Add the corresponding glob patterns in `plugin.toml`.
+ */
+export const VIEWER_PLUGINS: readonly ViewerPlugin[] = [
+  {
+    id: "audio",
+    category: "audio",
+    titleKey: "viewers.audio.title",
+    extensions: ["mp3", "wav", "ogg", "oga", "flac", "m4a", "aac", "opus", "weba"],
+    component: lazy(() => import("@/viewers/audio")),
+  },
+  {
+    id: "video",
+    category: "video",
+    titleKey: "viewers.video.title",
+    extensions: ["mp4", "webm", "mov", "m4v", "ogv", "mkv"],
+    streamExtensions: ["mp4", "m4v", "mov"],
+    component: lazy(() => import("@/viewers/video")),
+  },
+  {
+    id: "model3d",
+    category: "model3d",
+    titleKey: "viewers.model3d.title",
+    extensions: ["glb", "gltf", "obj", "stl", "fbx", "ply", "dae"],
+    component: lazy(() => import("@/viewers/model3d")),
+  },
+  {
+    id: "font",
+    category: "font",
+    titleKey: "viewers.font.title",
+    extensions: ["ttf", "otf", "woff", "woff2"],
+    component: lazy(() => import("@/viewers/font")),
+  },
+];
+
+export function resolveViewer(ext: string): ViewerPlugin | undefined {
+  const normalized = ext.toLowerCase();
+  return VIEWER_PLUGINS.find((plugin) => plugin.extensions.includes(normalized));
+}
+
+export function supportsStreaming(ext: string): boolean {
+  const normalized = ext.toLowerCase();
+  const plugin = resolveViewer(normalized);
+  return Boolean(plugin?.streamExtensions?.includes(normalized));
+}
+
+export function getAllSupportedExtensions(): string[] {
+  return VIEWER_PLUGINS.flatMap((p) => [...p.extensions]);
+}

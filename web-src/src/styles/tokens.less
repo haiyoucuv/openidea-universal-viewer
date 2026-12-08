@@ -1,0 +1,31 @@
+// OpenIDEA theme variables with crisp dark & light fallbacks
+:root {
+  --ol-bg: var(--openidea-bg, #15171c);
+  --ol-bg-elev: var(--openidea-bg-elevated, #1d2027);
+  --ol-bg-hover: var(--openidea-bg-hover, rgba(255, 255, 255, 0.08));
+  --ol-bg-input: var(--openidea-bg-input, #101217);
+  --ol-fg: var(--openidea-fg, #e4e7ee);
+  --ol-fg-strong: var(--openidea-fg-strong, #ffffff);
+  --ol-fg-muted: var(--openidea-fg-muted, #949ba8);
+  --ol-border: var(--openidea-border, rgba(255, 255, 255, 0.1));
+  --ol-accent: var(--openidea-accent, #3b82f6);
+  --ol-accent-fg: var(--openidea-fg-on-accent, #ffffff);
+  --ol-danger: var(--openidea-danger, #ef4444);
+  --ol-success: var(--openidea-success, #22c55e);
+  --ol-font-ui: var(--openidea-font-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --ol-font-mono: var(--openidea-font-mono, "JetBrains Mono", Consolas, monospace);
+
+  // Sync Plyr theme accent automatically
+  --plyr-color-main: var(--ol-accent);
+}
+
+[data-theme="light"] {
+  --ol-bg: var(--openidea-bg, #f4f6f9);
+  --ol-bg-elev: var(--openidea-bg-elevated, #ffffff);
+  --ol-bg-hover: var(--openidea-bg-hover, rgba(0, 0, 0, 0.06));
+  --ol-bg-input: var(--openidea-bg-input, #edf0f5);
+  --ol-fg: var(--openidea-fg, #1f2430);
+  --ol-fg-strong: var(--openidea-fg-strong, #0f1218);
+  --ol-fg-muted: var(--openidea-fg-muted, #626b7c);
+  --ol-border: var(--openidea-border, rgba(0, 0, 0, 0.12));
+}

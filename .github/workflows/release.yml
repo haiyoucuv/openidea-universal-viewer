@@ -1,0 +1,59 @@
+name: Release Signed OpenIDEA Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies & build web bundle
+        working-directory: web-src
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Pack and sign plugin
+        env:
+          OPENIDEA_SIGNING_KEY: ${{ secrets.OPENIDEA_SIGNING_KEY }}
+        run: |
+          mkdir -p dist
+          if [ -n "$OPENIDEA_SIGNING_KEY" ]; then
+            echo "Downloading official openidea-plugin CLI..."
+            CLI_URL=$(curl -fsSL https://api.github.com/repos/l0ng-ai/openidea/releases/latest \
+              | python3 -c "import sys,json; assets=json.load(sys.stdin)['assets']; print(next(a['browser_download_url'] for a in assets if 'openidea-plugin-linux-x86_64' in a['name']))")
+            curl -fsSL "$CLI_URL" -o openidea-plugin.gz
+            gunzip -f openidea-plugin.gz
+            chmod +x openidea-plugin
+
+            printf "%s\n" "$OPENIDEA_SIGNING_KEY" > /tmp/publisher.key
+            chmod 600 /tmp/publisher.key
+            ./openidea-plugin pack . --key /tmp/publisher.key --publisher haiyoucuv --out dist
+            rm -f /tmp/publisher.key
+            ./openidea-plugin check dist/*.oiplugin
+          else
+            echo "::warning::OPENIDEA_SIGNING_KEY secret is not configured; building unsigned local package."
+            node scripts/pack.mjs
+          fi
+          (cd dist && sha256sum *.oiplugin > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.oiplugin
+            dist/SHA256SUMS.txt
+          generate_release_notes: true

@@ -1,0 +1,118 @@
+@import "./tokens.less";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ol-bg);
+  color: var(--ol-fg);
+  font-family: var(--ol-font-ui);
+  font-size: 13px;
+  user-select: none;
+}
+
+// Reusable compact IDE-native controls
+.ol-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ol-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--ol-border);
+  margin: 0 3px;
+}
+
+.ol-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid var(--ol-border);
+  background: transparent;
+  color: var(--ol-fg);
+  font-family: var(--ol-font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--ol-bg-hover);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &.active {
+    background: color-mix(in srgb, var(--ol-accent) 22%, transparent);
+    border-color: var(--ol-accent);
+    color: var(--ol-fg-strong);
+  }
+
+  &.primary {
+    background: var(--ol-accent);
+    border-color: var(--ol-accent);
+    color: var(--ol-accent-fg);
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+  }
+}
+
+.ol-select {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid var(--ol-border);
+  background: var(--ol-bg-input);
+  color: var(--ol-fg);
+  font-family: var(--ol-font-ui);
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.ol-slider-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ol-fg-muted);
+}
+
+input[type="range"] {
+  accent-color: var(--ol-accent);
+  cursor: pointer;
+}
+
+.ol-mono {
+  font-family: var(--ol-font-mono);
+}
+
+.ol-checker-bg {
+  background-color: #1a1d24;
+  background-image:
+    linear-gradient(45deg, #262b36 25%, transparent 25%),
+    linear-gradient(-45deg, #262b36 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #262b36 75%),
+    linear-gradient(-45deg, transparent 75%, #262b36 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
