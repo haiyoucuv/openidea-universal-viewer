@@ -2,9 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Axis3d,
+  Bone,
+  Box,
   Camera,
+  Eye,
+  EyeOff,
   FolderPlus,
   Grid3x3,
+  Layers,
   Pause,
   Play,
   RotateCcw,
@@ -18,6 +23,7 @@ import {
   Model3DEngine,
   type AnimationTick,
   type BgMode,
+  type LightPreset,
   type ModelStats,
   type RenderMode,
 } from "./engine";
@@ -36,8 +42,15 @@ export default function Model3DViewer({
   const depsInputRef = useRef<HTMLInputElement>(null);
 
   const [renderMode, setRenderMode] = useState<RenderMode>("pbr");
+  const [lightPreset, setLightPreset] = useState<LightPreset>("studio");
   const [grid, setGrid] = useState(true);
   const [axes, setAxes] = useState(false);
+  const [bounds, setBounds] = useState(false);
+  const [skeleton, setSkeleton] = useState(false);
+  const [showDrawer, setShowDrawer] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<"nodes" | "morphs">("nodes");
+  const [hiddenNodes, setHiddenNodes] = useState<Record<string, boolean>>({});
+  const [morphValues, setMorphValues] = useState<Record<string, number>>({});
   const [autoRotate, setAutoRotate] = useState(false);
   const [bgMode, setBgMode] = useState<BgMode>(dark ? "dark" : "light");
   const [exposure, setExposure] = useState(1.05);
@@ -98,8 +111,11 @@ export default function Model3DViewer({
   }, [file]);
 
   useEffect(() => engineRef.current?.setRenderMode(renderMode), [renderMode]);
+  useEffect(() => engineRef.current?.setLightPreset(lightPreset), [lightPreset]);
   useEffect(() => engineRef.current?.setGridVisible(grid), [grid]);
   useEffect(() => engineRef.current?.setAxesVisible(axes), [axes]);
+  useEffect(() => engineRef.current?.setBoundsVisible(bounds), [bounds]);
+  useEffect(() => engineRef.current?.setSkeletonVisible(skeleton), [skeleton]);
   useEffect(() => engineRef.current?.setAutoRotate(autoRotate), [autoRotate]);
   useEffect(() => engineRef.current?.setBackground(bgMode), [bgMode]);
   useEffect(() => engineRef.current?.setExposure(exposure), [exposure]);
@@ -153,7 +169,19 @@ export default function Model3DViewer({
           <option value="pbr">{t("viewers.model3d.modePbr")}</option>
           <option value="overlay">{t("viewers.model3d.modeOverlay")}</option>
           <option value="wireframe">{t("viewers.model3d.modeWireframe")}</option>
+          <option value="clay">{t("viewers.model3d.modeClay")}</option>
+          <option value="uv">{t("viewers.model3d.modeUv")}</option>
           <option value="normal">{t("viewers.model3d.modeNormal")}</option>
+        </select>
+
+        <select
+          className="ol-select"
+          value={lightPreset}
+          onChange={(e) => setLightPreset(e.target.value as LightPreset)}
+        >
+          <option value="studio">{t("viewers.model3d.lightStudio")}</option>
+          <option value="dramatic">{t("viewers.model3d.lightDramatic")}</option>
+          <option value="sunset">{t("viewers.model3d.lightSunset")}</option>
         </select>
 
         <button
@@ -172,6 +200,35 @@ export default function Model3DViewer({
         >
           <Axis3d size={13} />
           {t("viewers.model3d.axes")}
+        </button>
+
+        <button
+          type="button"
+          className={`ol-btn ${bounds ? "active" : ""}`}
+          onClick={() => setBounds((v) => !v)}
+        >
+          <Box size={13} />
+          {t("viewers.model3d.bounds")}
+        </button>
+
+        {stats?.hasSkeleton && (
+          <button
+            type="button"
+            className={`ol-btn ${skeleton ? "active" : ""}`}
+            onClick={() => setSkeleton((v) => !v)}
+          >
+            <Bone size={13} />
+            {t("viewers.model3d.skeleton")}
+          </button>
+        )}
+
+        <button
+          type="button"
+          className={`ol-btn ${showDrawer ? "active" : ""}`}
+          onClick={() => setShowDrawer((v) => !v)}
+        >
+          <Layers size={13} />
+          {t("viewers.model3d.hierarchy")}
         </button>
 
         <button
@@ -226,7 +283,23 @@ export default function Model3DViewer({
       </div>
     );
     return () => onToolbarChange(null);
-  }, [renderMode, grid, axes, autoRotate, bgMode, exposure, cycleBg, handleSnapshot, t, onToolbarChange]);
+  }, [
+    renderMode,
+    lightPreset,
+    grid,
+    axes,
+    bounds,
+    skeleton,
+    showDrawer,
+    stats?.hasSkeleton,
+    autoRotate,
+    bgMode,
+    exposure,
+    cycleBg,
+    handleSnapshot,
+    t,
+    onToolbarChange,
+  ]);
 
   const showDepsBanner = missingRefs.length > 0 || (errorMsg !== null && file.ext === "gltf");
 
@@ -266,6 +339,89 @@ export default function Model3DViewer({
       )}
 
       <div className={styles.hint}>{t("viewers.model3d.hint")}</div>
+
+      {showDrawer && stats && (
+        <aside className={styles.drawer} data-testid="model3d-hierarchy">
+          <div className={styles.drawerTabs}>
+            <button
+              type="button"
+              className={`ol-btn ${drawerTab === "nodes" ? "active" : ""}`}
+              style={{ flex: 1, justifyContent: "center" }}
+              onClick={() => setDrawerTab("nodes")}
+            >
+              {t("viewers.model3d.hierarchy")} ({stats.nodes.length})
+            </button>
+            {stats.morphTargets.length > 0 && (
+              <button
+                type="button"
+                className={`ol-btn ${drawerTab === "morphs" ? "active" : ""}`}
+                style={{ flex: 1, justifyContent: "center" }}
+                onClick={() => setDrawerTab("morphs")}
+              >
+                {t("viewers.model3d.morphs")} ({stats.morphTargets.length})
+              </button>
+            )}
+          </div>
+          <div className={styles.drawerBody}>
+            {drawerTab === "nodes"
+              ? stats.nodes.map((node) => {
+                  const isHidden = Boolean(hiddenNodes[node.uuid]);
+                  return (
+                    <div
+                      key={node.uuid}
+                      className={`${styles.nodeRow} ${isHidden ? styles.nodeHidden : ""}`}
+                      style={{ paddingLeft: 6 + Math.min(node.depth, 6) * 12 }}
+                      onClick={() => engineRef.current?.focusNode(node.uuid)}
+                    >
+                      <button
+                        type="button"
+                        className={styles.eyeBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const nextHidden = !isHidden;
+                          setHiddenNodes((prev) => ({ ...prev, [node.uuid]: nextHidden }));
+                          engineRef.current?.setNodeVisible(node.uuid, !nextHidden);
+                        }}
+                        aria-label="Toggle visibility"
+                      >
+                        {isHidden ? <EyeOff size={12} /> : <Eye size={12} />}
+                      </button>
+                      <span className={styles.nodeName} title={`${node.name} (${node.type})`}>
+                        {node.name}
+                      </span>
+                      {node.triangles > 0 && (
+                        <span className={styles.nodeMeta}>{node.triangles.toLocaleString()}</span>
+                      )}
+                    </div>
+                  );
+                })
+              : stats.morphTargets.map((m) => {
+                  const key = `${m.meshUuid}:${m.index}`;
+                  const val = morphValues[key] ?? m.value;
+                  return (
+                    <div key={key} className={styles.morphItem}>
+                      <div className={styles.morphHead}>
+                        <span>{m.name}</span>
+                        <span>{Math.round(val * 100)}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={val}
+                        onChange={(e) => {
+                          const next = Number(e.target.value);
+                          setMorphValues((prev) => ({ ...prev, [key]: next }));
+                          engineRef.current?.setMorphTargetValue(m.meshUuid, m.index, next);
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+          </div>
+        </aside>
+      )}
 
       <div className={styles.stats} data-testid="model3d-stats">
         {errorMsg ? (

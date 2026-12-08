@@ -9,9 +9,28 @@ import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { PLYLoader } from "three/examples/jsm/loaders/PLYLoader.js";
 import { ColladaLoader } from "three/examples/jsm/loaders/ColladaLoader.js";
 
-export type RenderMode = "pbr" | "overlay" | "wireframe" | "normal";
+export type RenderMode = "pbr" | "overlay" | "wireframe" | "normal" | "clay" | "uv";
 export type BgMode = "dark" | "light" | "checker";
+export type LightPreset = "studio" | "dramatic" | "sunset";
 export type CameraPreset = "iso" | "front" | "right" | "top";
+
+export interface SceneNodeInfo {
+  uuid: string;
+  name: string;
+  type: string;
+  depth: number;
+  visible: boolean;
+  isMesh: boolean;
+  triangles: number;
+}
+
+export interface MorphTargetInfo {
+  meshUuid: string;
+  meshName: string;
+  name: string;
+  index: number;
+  value: number;
+}
 
 export interface ModelStats {
   meshes: number;
@@ -20,6 +39,9 @@ export interface ModelStats {
   triangles: number;
   size: [number, number, number];
   animations: string[];
+  hasSkeleton: boolean;
+  nodes: SceneNodeInfo[];
+  morphTargets: MorphTargetInfo[];
 }
 
 export interface AnimationTick {
@@ -41,15 +63,32 @@ export class Model3DEngine {
   private readonly envTex: THREE.Texture;
   private readonly grid: THREE.GridHelper;
   private readonly axes: THREE.AxesHelper;
+  private readonly hemiLight: THREE.HemisphereLight;
+  private readonly keyLight: THREE.DirectionalLight;
+  private readonly rimLight: THREE.DirectionalLight;
   private readonly modelGroup = new THREE.Group();
   private readonly ro: ResizeObserver;
   private readonly clock = new THREE.Clock();
 
   private readonly originalMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  private readonly nodeByUuid = new Map<string, THREE.Object3D>();
   private readonly wireOverlays: THREE.LineSegments[] = [];
   private readonly normalMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
   private readonly wireMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, wireframe: true });
+  private readonly clayMat = new THREE.MeshStandardMaterial({
+    color: 0xd1d5db,
+    roughness: 0.78,
+    metalness: 0.04,
+    side: THREE.DoubleSide,
+  });
+  private readonly uvTex: THREE.CanvasTexture;
+  private readonly uvMat: THREE.MeshStandardMaterial;
   private readonly blobUrls: string[] = [];
+
+  private boundsHelper: THREE.BoxHelper | null = null;
+  private skeletonHelper: THREE.SkeletonHelper | null = null;
+  private showBounds = false;
+  private showSkeleton = false;
 
   private modelCenter = new THREE.Vector3();
   private modelRadius = 2;
@@ -86,16 +125,45 @@ export class Model3DEngine {
     this.envTex = this.pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environment = this.envTex;
 
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.7));
+    this.hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.7);
+    this.scene.add(this.hemiLight);
 
-    const key = new THREE.DirectionalLight(0xffffff, 1.4);
-    key.position.set(5, 8, 6);
-    key.castShadow = true;
-    this.scene.add(key);
+    this.keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    this.keyLight.position.set(5, 8, 6);
+    this.keyLight.castShadow = true;
+    this.scene.add(this.keyLight);
 
-    const rim = new THREE.DirectionalLight(0x93c5fd, 0.6);
-    rim.position.set(-6, 4, -5);
-    this.scene.add(rim);
+    this.rimLight = new THREE.DirectionalLight(0x93c5fd, 0.6);
+    this.rimLight.position.set(-6, 4, -5);
+    this.scene.add(this.rimLight);
+
+    // Procedural UV checker texture for inspecting UV distortion
+    const uvCanvas = document.createElement("canvas");
+    uvCanvas.width = 512;
+    uvCanvas.height = 512;
+    const g = uvCanvas.getContext("2d")!;
+    const cells = 8;
+    const step = 512 / cells;
+    const palette = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"];
+    for (let y = 0; y < cells; y++) {
+      for (let x = 0; x < cells; x++) {
+        g.fillStyle = (x + y) % 2 === 0 ? "#1e293b" : palette[(x + y) % palette.length];
+        g.fillRect(x * step, y * step, step, step);
+        g.fillStyle = "#ffffff";
+        g.font = "bold 18px monospace";
+        g.fillText(`${String.fromCharCode(65 + x)}${y + 1}`, x * step + 10, y * step + 36);
+      }
+    }
+    this.uvTex = new THREE.CanvasTexture(uvCanvas);
+    this.uvTex.wrapS = THREE.RepeatWrapping;
+    this.uvTex.wrapT = THREE.RepeatWrapping;
+    this.uvTex.colorSpace = THREE.SRGBColorSpace;
+    this.uvMat = new THREE.MeshStandardMaterial({
+      map: this.uvTex,
+      roughness: 0.6,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+    });
 
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.01, 10000);
     this.camera.position.set(3, 2, 3);
@@ -144,6 +212,9 @@ export class Model3DEngine {
         });
       }
     }
+    if (this.boundsHelper?.visible) {
+      this.boundsHelper.update();
+    }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     this.rafId = requestAnimationFrame(this.loop);
@@ -171,11 +242,84 @@ export class Model3DEngine {
     this.renderer.toneMappingExposure = v;
   }
 
+  setLightPreset(preset: LightPreset) {
+    if (preset === "studio") {
+      this.hemiLight.color.setHex(0xffffff);
+      this.hemiLight.groundColor.setHex(0x334155);
+      this.hemiLight.intensity = 0.7;
+      this.keyLight.color.setHex(0xffffff);
+      this.keyLight.intensity = 1.4;
+      this.keyLight.position.set(5, 8, 6);
+      this.rimLight.color.setHex(0x93c5fd);
+      this.rimLight.intensity = 0.6;
+      this.scene.environmentIntensity = 1.0;
+    } else if (preset === "dramatic") {
+      this.hemiLight.color.setHex(0x94a3b8);
+      this.hemiLight.groundColor.setHex(0x090d16);
+      this.hemiLight.intensity = 0.25;
+      this.keyLight.color.setHex(0xf8fafc);
+      this.keyLight.intensity = 2.6;
+      this.keyLight.position.set(2, 10, 3);
+      this.rimLight.color.setHex(0x38bdf8);
+      this.rimLight.intensity = 1.3;
+      this.scene.environmentIntensity = 0.45;
+    } else {
+      this.hemiLight.color.setHex(0xffedd5);
+      this.hemiLight.groundColor.setHex(0x312e81);
+      this.hemiLight.intensity = 0.65;
+      this.keyLight.color.setHex(0xfb923c);
+      this.keyLight.intensity = 2.0;
+      this.keyLight.position.set(-7, 4, 6);
+      this.rimLight.color.setHex(0xc084fc);
+      this.rimLight.intensity = 0.85;
+      this.scene.environmentIntensity = 0.8;
+    }
+  }
+
+  setBoundsVisible(v: boolean) {
+    this.showBounds = v;
+    if (this.boundsHelper) this.boundsHelper.visible = v;
+  }
+
+  setSkeletonVisible(v: boolean) {
+    this.showSkeleton = v;
+    if (this.skeletonHelper) this.skeletonHelper.visible = v;
+  }
+
+  setNodeVisible(uuid: string, visible: boolean) {
+    const node = this.nodeByUuid.get(uuid);
+    if (node) node.visible = visible;
+  }
+
+  focusNode(uuid: string) {
+    const node = this.nodeByUuid.get(uuid);
+    if (!node) return;
+    const box = new THREE.Box3().setFromObject(node);
+    if (box.isEmpty()) return;
+    const sphere = new THREE.Sphere();
+    box.getBoundingSphere(sphere);
+    const fov = (this.camera.fov * Math.PI) / 180;
+    const dist = Math.max(0.35, (Math.max(0.1, sphere.radius) / Math.sin(fov / 2)) * 1.4);
+    const c = sphere.center;
+    this.camera.position.set(c.x + dist * 0.65, c.y + dist * 0.48, c.z + dist * 0.72);
+    this.controls.target.copy(c);
+    this.controls.update();
+  }
+
+  setMorphTargetValue(meshUuid: string, index: number, value: number) {
+    const obj = this.nodeByUuid.get(meshUuid) as THREE.Mesh | undefined;
+    if (obj?.morphTargetInfluences && index < obj.morphTargetInfluences.length) {
+      obj.morphTargetInfluences[index] = value;
+    }
+  }
+
   setRenderMode(mode: RenderMode) {
     for (const seg of this.wireOverlays) seg.visible = mode === "overlay";
     for (const [mesh, orig] of this.originalMaterials.entries()) {
       if (mode === "pbr" || mode === "overlay") mesh.material = orig;
       else if (mode === "wireframe") mesh.material = this.wireMat;
+      else if (mode === "clay") mesh.material = this.clayMat;
+      else if (mode === "uv") mesh.material = this.uvMat;
       else mesh.material = this.normalMat;
     }
   }
@@ -194,6 +338,9 @@ export class Model3DEngine {
     else this.camera.position.set(c.x + dist * 0.65, c.y + dist * 0.48, c.z + dist * 0.72);
 
     this.controls.target.copy(c);
+    if (this.boundsHelper?.visible) {
+      this.boundsHelper.update();
+    }
     this.controls.update();
   }
 
@@ -241,7 +388,18 @@ export class Model3DEngine {
     this.activeAction = null;
     this.clips = [];
     this.originalMaterials.clear();
+    this.nodeByUuid.clear();
     this.wireOverlays.length = 0;
+    if (this.boundsHelper) {
+      this.scene.remove(this.boundsHelper);
+      this.boundsHelper.dispose();
+      this.boundsHelper = null;
+    }
+    if (this.skeletonHelper) {
+      this.scene.remove(this.skeletonHelper);
+      this.skeletonHelper.dispose();
+      this.skeletonHelper = null;
+    }
     while (this.modelGroup.children.length > 0) {
       this.modelGroup.remove(this.modelGroup.children[0]);
     }
@@ -379,23 +537,48 @@ export class Model3DEngine {
     let vertices = 0;
     let triangles = 0;
     let meshes = 0;
+    let hasSkeleton = false;
     const matSet = new Set<THREE.Material>();
+    const nodes: SceneNodeInfo[] = [];
+    const morphTargets: MorphTargetInfo[] = [];
 
-    object.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        const mesh = child as THREE.Mesh;
+    const collectTree = (obj: THREE.Object3D, depth: number) => {
+      if (obj.userData.__ufvHelper) return;
+      this.nodeByUuid.set(obj.uuid, obj);
+      const isMesh = Boolean((obj as THREE.Mesh).isMesh);
+      let nodeTris = 0;
+
+      if ((obj as THREE.SkinnedMesh).isSkinnedMesh || (obj as THREE.Bone).isBone) {
+        hasSkeleton = true;
+      }
+
+      if (isMesh) {
+        const mesh = obj as THREE.Mesh;
         meshes++;
         const geom = mesh.geometry;
         if (geom) {
           const pos = geom.attributes.position;
           if (pos) vertices += pos.count;
-          if (geom.index) triangles += Math.floor(geom.index.count / 3);
-          else if (pos) triangles += Math.floor(pos.count / 3);
+          if (geom.index) nodeTris = Math.floor(geom.index.count / 3);
+          else if (pos) nodeTris = Math.floor(pos.count / 3);
+          triangles += nodeTris;
           if (!geom.attributes.normal) geom.computeVertexNormals();
         }
         if (Array.isArray(mesh.material)) mesh.material.forEach((m) => matSet.add(m));
         else if (mesh.material) matSet.add(mesh.material);
         this.originalMaterials.set(mesh, mesh.material);
+
+        if (mesh.morphTargetDictionary && mesh.morphTargetInfluences) {
+          for (const [mName, idx] of Object.entries(mesh.morphTargetDictionary)) {
+            morphTargets.push({
+              meshUuid: mesh.uuid,
+              meshName: mesh.name || `Mesh ${meshes}`,
+              name: mName,
+              index: idx,
+              value: mesh.morphTargetInfluences[idx] ?? 0,
+            });
+          }
+        }
 
         if (geom && triangles < 500_000) {
           const wire = new THREE.LineSegments(
@@ -403,11 +586,39 @@ export class Model3DEngine {
             new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
           );
           wire.visible = false;
+          wire.userData.__ufvHelper = true;
           mesh.add(wire);
           this.wireOverlays.push(wire);
         }
       }
-    });
+
+      if (nodes.length < 300) {
+        nodes.push({
+          uuid: obj.uuid,
+          name: obj.name || `${obj.type} #${nodes.length + 1}`,
+          type: obj.type,
+          depth,
+          visible: obj.visible,
+          isMesh,
+          triangles: nodeTris,
+        });
+      }
+
+      for (const child of obj.children) {
+        collectTree(child, depth + 1);
+      }
+    };
+    collectTree(object, 0);
+
+    this.boundsHelper = new THREE.BoxHelper(this.modelGroup, 0xfacc15);
+    this.boundsHelper.visible = this.showBounds;
+    this.scene.add(this.boundsHelper);
+
+    if (hasSkeleton) {
+      this.skeletonHelper = new THREE.SkeletonHelper(object);
+      this.skeletonHelper.visible = this.showSkeleton;
+      this.scene.add(this.skeletonHelper);
+    }
 
     const finalBox = new THREE.Box3().setFromObject(this.modelGroup);
     const sphere = new THREE.Sphere();
@@ -432,6 +643,9 @@ export class Model3DEngine {
         triangles,
         size: [rawSize.x, rawSize.y, rawSize.z],
         animations: animations.map((c, i) => c.name || `Clip #${i + 1}`),
+        hasSkeleton,
+        nodes,
+        morphTargets,
       },
       missingExternalRefs,
     };
@@ -445,6 +659,9 @@ export class Model3DEngine {
     this.clearModel();
     this.normalMat.dispose();
     this.wireMat.dispose();
+    this.clayMat.dispose();
+    this.uvMat.dispose();
+    this.uvTex.dispose();
     this.envTex.dispose();
     this.pmrem.dispose();
     this.renderer.dispose();
