@@ -1,0 +1,14 @@
+{
+  "Universal File Viewer": "ユニバーサルファイルビューアー",
+  "Audio Preview": "オーディオプレビュー",
+  "Video Preview": "動画プレビュー",
+  "3D Model Preview": "3D モデルプレビュー",
+  "Font Preview": "フォントプレビュー",
+  "Archive Explorer": "アーカイブ / JAR ビューアー",
+  "SQLite Browser": "SQLite データベース閲覧",
+  "Office Preview": "Office ドキュメントプレビュー",
+  "PSD / HDR / Lottie Preview": "PSD / テクスチャ / Lottie プレビュー",
+  "SVG Visual Preview": "SVG ビジュアルプレビュー",
+  "Hex Binary Inspector": "バイナリ Hex ビューアー",
+  "All-in-one offline file previewer for OpenIDEA: Audio (MP3/WAV/FLAC waveform & spectrogram), streaming Video (MP4/MOV/WebM/MKV + subtitles), 3D Models (GLB/GLTF/FBX/OBJ/STL), Archives (ZIP/JAR/TAR), SQLite DB, Office (Excel XLSX/Word DOCX), PSD/HDR/EXR/TGA/SVG/Lottie, Fonts (TTF/OTF/WOFF2), and Hex.": "OpenIDEA 向け完全オフライン万能ファイルビューアー：音声（MP3/WAV/FLAC 波形・スペクトログラム）、ストリーミング動画（MP4/MOV/WebM/MKV・字幕）、3D モデル（GLB/GLTF/FBX/OBJ/STL）、アーカイブ（ZIP/JAR/TAR）、SQLite DB、Office（Excel XLSX/Word DOCX）、PSD/HDR/EXR/TGA/SVG/Lottie、フォント、バイナリ Hex に対応。"
+}

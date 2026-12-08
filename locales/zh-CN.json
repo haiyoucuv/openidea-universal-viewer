@@ -10,5 +10,5 @@
   "PSD / HDR / Lottie Preview": "PSD / 专业贴图 / Lottie 动效预览",
   "SVG Visual Preview": "SVG 矢量图预览",
   "Hex Binary Inspector": "十六进制二进制查看器",
-  "All-in-one offline file previewer for OpenIDEA — Audio (WaveSurfer + Spectrogram + ID3), streaming Video (Plyr + MP4Box MSE + SRT/VTT), 3D Models (Three.js + Hierarchy/Helpers/Morphs), Fonts (Glyph Inspector + Variable Axes), Archives/JARs, SQLite DB, Excel/Word Office, PSD/HDR/EXR/TGA/SVG/Lottie, and Hex Inspector.": "OpenIDEA 全离线万能文件预览器：内置音频波形/频谱/封面与 WAV 裁剪、MP4/MOV 流式秒开与外挂字幕/九宫格、Three.js 3D 模型与节点树/白模/UV/灯光/变形、字体字形浏览器与可变轴、压缩包/JAR 免解压浏览、SQLite 数据库查询、Excel/Word 文档、PSD 图层/HDR/EXR/TGA/SVG/Lottie 动效以及虚拟滚动十六进制查看器，自动识别多语言。"
+  "All-in-one offline file previewer for OpenIDEA: Audio (MP3/WAV/FLAC waveform & spectrogram), streaming Video (MP4/MOV/WebM/MKV + subtitles), 3D Models (GLB/GLTF/FBX/OBJ/STL), Archives (ZIP/JAR/TAR), SQLite DB, Office (Excel XLSX/Word DOCX), PSD/HDR/EXR/TGA/SVG/Lottie, Fonts (TTF/OTF/WOFF2), and Hex.": "OpenIDEA 全离线万能文件预览器：音频（MP3/WAV/FLAC 波形频谱与封面）、流式视频（MP4/MOV/WebM/MKV 与外挂字幕）、3D 模型（GLB/GLTF/FBX/OBJ/STL 节点树与动画）、压缩包（ZIP/JAR/TAR）、SQLite 数据库、Office（Excel XLSX/Word DOCX）、PSD 图层/HDR/EXR/TGA/SVG/Lottie 动效、字体（TTF/OTF/WOFF2）及十六进制查看器。"
 }
