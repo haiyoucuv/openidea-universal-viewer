@@ -123,6 +123,8 @@ const zhCN = {
       summary: "显示 {{shown}} / {{total}} 个文件 · 解压总计 {{size}}",
       status: "{{count}} 个文件 · 解压 {{uncompressed}} (压缩率 {{ratio}}%)",
       extractSelected: "提取当前文件",
+      expandAll: "全部展开",
+      collapseAll: "全部折叠",
       selectHint: "点击左侧任意文件即可免解压预览",
       parseError: "压缩包解析失败",
     },

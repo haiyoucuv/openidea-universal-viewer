@@ -123,6 +123,8 @@ const enUS = {
       summary: "{{shown}} / {{total}} files · {{size}} uncompressed",
       status: "{{count}} files · {{uncompressed}} ({{ratio}}% saved)",
       extractSelected: "Extract File",
+      expandAll: "Expand All",
+      collapseAll: "Collapse All",
       selectHint: "Select an entry on the left to inspect it without extracting",
       parseError: "Failed to read archive",
     },

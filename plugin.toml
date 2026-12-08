@@ -1,11 +1,11 @@
 id = "haiyoucuv.universal-viewer"
 name = "Universal File Viewer"
-version = "0.3.1"
+version = "0.3.2"
 description = "All-in-one offline file previewer for OpenIDEA: Audio (MP3/WAV/FLAC waveform & spectrogram), streaming Video (MP4/MOV/WebM/MKV + subtitles), 3D Models (GLB/GLTF/FBX/OBJ/STL), Archives (ZIP/JAR/TAR), SQLite DB, Office (Excel XLSX/Word DOCX), PSD/HDR/EXR/TGA/SVG/Lottie, Fonts (TTF/OTF/WOFF2), and Hex."
 authors = ["haiyoucuv"]
 license = "MIT"
 homepage = "https://github.com/haiyoucuv/openidea-universal-viewer"
-change-notes = "0.3.1 — Optimized English marketplace description for format searchability and added Japanese (ja-JP) host localization."
+change-notes = "0.3.2 — Upgraded Archive/JAR explorer sidebar to a collapsible IDE-style folder tree with folder sizes, item counts, and expand/collapse-all controls."
 categories = ["tools"]
 icon = "icons/omnilens.svg"
 icon-dark = "icons/omnilens_dark.svg"

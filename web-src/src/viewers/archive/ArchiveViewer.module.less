@@ -40,10 +40,39 @@
   }
 }
 
+.summaryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
 .summary {
   font-family: var(--ol-font-mono);
   font-size: 11px;
   color: var(--ol-fg-muted);
+}
+
+.treeActions {
+  display: flex;
+  gap: 4px;
+}
+
+.miniBtn {
+  border: 1px solid var(--ol-border);
+  background: transparent;
+  color: var(--ol-fg-muted);
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+
+  &:hover {
+    color: var(--ol-fg-strong);
+    border-color: var(--ol-accent);
+  }
 }
 
 .list {
@@ -53,14 +82,14 @@
   padding: 6px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 8px;
+  gap: 5px;
+  padding: 5px 8px;
   border-radius: 6px;
   cursor: pointer;
   color: var(--ol-fg);
@@ -73,6 +102,25 @@
   &:hover {
     background: color-mix(in srgb, var(--ol-accent) 10%, transparent);
   }
+}
+
+.dirRow {
+  font-weight: 500;
+  color: var(--ol-fg-strong);
+}
+
+.chevron {
+  width: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--ol-fg-muted);
+}
+
+.folderIcon {
+  flex-shrink: 0;
+  color: #eab308;
 }
 
 .rowActive {

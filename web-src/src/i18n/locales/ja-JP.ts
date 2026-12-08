@@ -123,6 +123,8 @@ const jaJP = {
       summary: "{{shown}} / {{total}} 件 · 展開サイズ {{size}}",
       status: "{{count}} 件 · 展開 {{uncompressed}} (圧縮率 {{ratio}}%)",
       extractSelected: "選択ファイルを抽出",
+      expandAll: "すべて展開",
+      collapseAll: "すべて折りたたむ",
       selectHint: "左の一覧からファイルを選択してプレビューします",
       parseError: "アーカイブの解析に失敗しました",
     },
