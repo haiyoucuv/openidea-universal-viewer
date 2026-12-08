@@ -4,7 +4,6 @@ version = "0.2.0"
 description = "All-in-one offline file previewer for OpenIDEA — Audio waveforms (WaveSurfer), streaming Video playback & frame snapshots (Plyr + MP4Box MSE), 3D Models (Three.js GLB/GLTF/OBJ/STL/FBX/PLY/DAE + Draco & animations), and Fonts (OpenType inspector), with auto-detected i18n."
 authors = ["haiyoucuv"]
 license = "MIT"
-repository = "https://github.com/haiyoucuv/openidea-universal-viewer"
 homepage = "https://github.com/haiyoucuv/openidea-universal-viewer"
 change-notes = "0.2.0 — Renamed to Universal File Viewer (haiyoucuv.universal-viewer); added MP4/MOV on-demand MSE streaming playback, 6-way parallel range loading, and enhanced system locale auto-detection."
 categories = ["tools"]

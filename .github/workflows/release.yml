@@ -30,6 +30,10 @@ jobs:
           OPENIDEA_SIGNING_KEY: ${{ secrets.OPENIDEA_SIGNING_KEY }}
         run: |
           mkdir -p dist
+          PLUGIN_ID=$(python3 -c "import re; print(re.search(r'^id\s*=\s*\"([^\"]+)\"', open('plugin.toml').read(), re.M).group(1))")
+          VERSION=$(python3 -c "import re; print(re.search(r'^version\s*=\s*\"([^\"]+)\"', open('plugin.toml').read(), re.M).group(1))")
+          OUT="dist/${PLUGIN_ID}-${VERSION}.oiplugin"
+
           if [ -n "$OPENIDEA_SIGNING_KEY" ]; then
             echo "Downloading official openidea-plugin CLI..."
             CLI_URL=$(curl -fsSL https://api.github.com/repos/l0ng-ai/openidea/releases/latest \
@@ -38,11 +42,15 @@ jobs:
             gunzip -f openidea-plugin.gz
             chmod +x openidea-plugin
 
-            printf "%s\n" "$OPENIDEA_SIGNING_KEY" > /tmp/publisher.key
+            STAGE=$(mktemp -d)
+            cp plugin.toml README.md LICENSE "$STAGE/"
+            cp -r icons locales web "$STAGE/"
+
+            printf "%s" "$OPENIDEA_SIGNING_KEY" > /tmp/publisher.key
             chmod 600 /tmp/publisher.key
-            ./openidea-plugin pack . --key /tmp/publisher.key --publisher haiyoucuv --out dist
-            rm -f /tmp/publisher.key
-            ./openidea-plugin check dist/*.oiplugin
+            ./openidea-plugin pack "$STAGE" --key /tmp/publisher.key --publisher haiyoucuv --out "$OUT"
+            rm -rf /tmp/publisher.key "$STAGE"
+            ./openidea-plugin check "$OUT"
           else
             echo "::warning::OPENIDEA_SIGNING_KEY secret is not configured; building unsigned local package."
             node scripts/pack.mjs
