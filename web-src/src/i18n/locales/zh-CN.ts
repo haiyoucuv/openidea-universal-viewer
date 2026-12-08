@@ -126,6 +126,20 @@ const zhCN = {
       selectHint: "点击左侧任意文件即可免解压预览",
       parseError: "压缩包解析失败",
     },
+    database: {
+      title: "SQLite 数据库浏览器",
+      loading: "正在初始化 SQLite 引擎…",
+      openError: "数据库打开失败",
+      tablesHeader: "数据表",
+      tabData: "数据",
+      tabSchema: "表结构",
+      tabSql: "SQL 查询",
+      runSql: "执行",
+      noSchema: "暂无 DDL 结构信息",
+      noRows: "当前表无数据或查询返回空结果",
+      rows: "行",
+      status: "SQLite · {{tables}} 张表",
+    },
   },
 } as const;
 

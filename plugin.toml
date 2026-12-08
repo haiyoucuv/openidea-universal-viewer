@@ -55,3 +55,12 @@ priority = "default"
 layout = "tab"
 binary = true
 web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "sqlite-viewer"
+title = "SQLite Browser"
+patterns = ["*.sqlite", "*.sqlite3", "*.db", "*.db3", "*.s3db"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"

@@ -46,6 +46,13 @@ export const VIEWER_PLUGINS: readonly ViewerPlugin[] = [
     extensions: ["zip", "jar", "war", "ear", "apk", "tar", "gz", "tgz", "oiplugin", "vsix", "nupkg", "whl"],
     component: lazy(() => import("@/viewers/archive")),
   },
+  {
+    id: "database",
+    category: "database",
+    titleKey: "viewers.database.title",
+    extensions: ["sqlite", "sqlite3", "db", "db3", "s3db"],
+    component: lazy(() => import("@/viewers/database")),
+  },
 ];
 
 export function resolveViewer(ext: string): ViewerPlugin | undefined {

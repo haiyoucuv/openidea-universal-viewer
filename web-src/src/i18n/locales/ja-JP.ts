@@ -126,6 +126,20 @@ const jaJP = {
       selectHint: "左の一覧からファイルを選択してプレビューします",
       parseError: "アーカイブの解析に失敗しました",
     },
+    database: {
+      title: "SQLite ビューアー",
+      loading: "SQLite エンジンを初期化中…",
+      openError: "データベースを開けませんでした",
+      tablesHeader: "テーブル一覧",
+      tabData: "データ",
+      tabSchema: "スキーマ",
+      tabSql: "SQL 実行",
+      runSql: "実行",
+      noSchema: "スキーマ情報なし",
+      noRows: "データがありません",
+      rows: "件",
+      status: "SQLite · {{tables}} テーブル",
+    },
   },
 } as const;
 

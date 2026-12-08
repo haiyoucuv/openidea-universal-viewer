@@ -126,6 +126,20 @@ const enUS = {
       selectHint: "Select an entry on the left to inspect it without extracting",
       parseError: "Failed to read archive",
     },
+    database: {
+      title: "SQLite Browser",
+      loading: "Initializing SQLite engine…",
+      openError: "Failed to open database",
+      tablesHeader: "Tables",
+      tabData: "Data",
+      tabSchema: "Schema",
+      tabSql: "SQL Query",
+      runSql: "Run",
+      noSchema: "No DDL schema available",
+      noRows: "No rows to display",
+      rows: "rows",
+      status: "SQLite · {{tables}} tables",
+    },
   },
 } as const;
 
