@@ -46,3 +46,12 @@ priority = "default"
 layout = "tab"
 binary = true
 web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "archive-viewer"
+title = "Archive Explorer"
+patterns = ["*.zip", "*.jar", "*.war", "*.ear", "*.apk", "*.tar", "*.gz", "*.tgz", "*.oiplugin", "*.vsix", "*.nupkg", "*.whl"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"

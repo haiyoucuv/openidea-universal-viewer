@@ -117,6 +117,15 @@ const zhCN = {
       loaded: "字体加载成功 ({{ext}})",
       loadError: "字体解析失败",
     },
+    archive: {
+      title: "压缩包浏览器",
+      searchPlaceholder: "过滤内部文件路径…",
+      summary: "显示 {{shown}} / {{total}} 个文件 · 解压总计 {{size}}",
+      status: "{{count}} 个文件 · 解压 {{uncompressed}} (压缩率 {{ratio}}%)",
+      extractSelected: "提取当前文件",
+      selectHint: "点击左侧任意文件即可免解压预览",
+      parseError: "压缩包解析失败",
+    },
   },
 } as const;
 

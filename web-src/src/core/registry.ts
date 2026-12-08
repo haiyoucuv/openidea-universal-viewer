@@ -39,6 +39,13 @@ export const VIEWER_PLUGINS: readonly ViewerPlugin[] = [
     extensions: ["ttf", "otf", "woff", "woff2"],
     component: lazy(() => import("@/viewers/font")),
   },
+  {
+    id: "archive",
+    category: "archive",
+    titleKey: "viewers.archive.title",
+    extensions: ["zip", "jar", "war", "ear", "apk", "tar", "gz", "tgz", "oiplugin", "vsix", "nupkg", "whl"],
+    component: lazy(() => import("@/viewers/archive")),
+  },
 ];
 
 export function resolveViewer(ext: string): ViewerPlugin | undefined {

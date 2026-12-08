@@ -117,6 +117,15 @@ const jaJP = {
       loaded: "フォント読み込み完了 ({{ext}})",
       loadError: "フォント解析エラー",
     },
+    archive: {
+      title: "アーカイブビューアー",
+      searchPlaceholder: "内部ファイルパスを検索…",
+      summary: "{{shown}} / {{total}} 件 · 展開サイズ {{size}}",
+      status: "{{count}} 件 · 展開 {{uncompressed}} (圧縮率 {{ratio}}%)",
+      extractSelected: "選択ファイルを抽出",
+      selectHint: "左の一覧からファイルを選択してプレビューします",
+      parseError: "アーカイブの解析に失敗しました",
+    },
   },
 } as const;
 

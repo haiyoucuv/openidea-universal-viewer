@@ -117,6 +117,15 @@ const enUS = {
       loaded: "Font loaded ({{ext}})",
       loadError: "Failed to parse font",
     },
+    archive: {
+      title: "Archive Explorer",
+      searchPlaceholder: "Filter archive entries…",
+      summary: "{{shown}} / {{total}} files · {{size}} uncompressed",
+      status: "{{count}} files · {{uncompressed}} ({{ratio}}% saved)",
+      extractSelected: "Extract File",
+      selectHint: "Select an entry on the left to inspect it without extracting",
+      parseError: "Failed to read archive",
+    },
   },
 } as const;
 
