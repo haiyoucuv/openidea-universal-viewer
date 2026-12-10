@@ -28,10 +28,15 @@ const done = new Promise((resolve, reject) => {
 
 archive.pipe(output);
 
-for (const file of ["plugin.toml", "README.md"]) {
+for (const file of ["plugin.toml", "README.md", "LICENSE"]) {
   const fp = path.join(rootDir, file);
   if (fs.existsSync(fp)) archive.file(fp, { name: file });
 }
+const wasmPath = path.join(rootDir, "dist", "plugin.wasm");
+if (!fs.existsSync(wasmPath)) {
+  throw new Error(`Missing ${wasmPath}. Build Rust WASM first: cargo build --release --target wasm32-wasip2`);
+}
+archive.file(wasmPath, { name: "dist/plugin.wasm" });
 for (const dir of ["icons", "locales", "web"]) {
   const dp = path.join(rootDir, dir);
   if (fs.existsSync(dp)) archive.directory(dp, dir);

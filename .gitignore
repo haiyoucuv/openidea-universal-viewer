@@ -3,6 +3,7 @@ node_modules/
 web-src/node_modules/
 
 # Build & package outputs
+target/
 web/
 dist/
 *.oiplugin

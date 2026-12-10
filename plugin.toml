@@ -1,15 +1,34 @@
 id = "haiyoucuv.universal-viewer"
 name = "Universal File Viewer"
-version = "0.3.4"
-description = "All-in-one offline file previewer for OpenIDEA: Audio (MP3/WAV/FLAC waveform & spectrogram), streaming Video (MP4/MOV/WebM/MKV + subtitles), 3D Models (GLB/GLTF/FBX/OBJ/STL), Archives (ZIP/JAR/TAR), SQLite DB, Office (Excel XLSX/Word DOCX), PSD/HDR/EXR/TGA/SVG/Lottie, Fonts (TTF/OTF/WOFF2), and Hex."
+version = "0.4.0"
+description = "All-in-one offline file previewer & archive utility for OpenIDEA: Audio (MP3/WAV/FLAC waveform & spectrogram), streaming Video (MP4/MOV/WebM/MKV + subtitles), 3D Models (GLB/GLTF/FBX/OBJ/STL), Archives (ZIP/JAR/TAR + right-click Compress to ZIP), SQLite DB, Office (Excel XLSX/Word DOCX), PSD/HDR/EXR/TGA/SVG/Lottie, Fonts (TTF/OTF/WOFF2), and Hex."
 authors = ["haiyoucuv"]
 license = "MIT"
 homepage = "https://github.com/haiyoucuv/openidea-universal-viewer"
-change-notes = "0.3.4 — Fixed TGA texture decoding in TextureViewer (read width/height/data directly from TGALoader.parse() result) and added valid-TGA regression verification."
+change-notes = "0.4.0 — Added Project View context menu action 'Compress to ZIP' to pack selected file(s) and folder(s) into a sibling UTF-8 .zip archive without overwriting existing archives."
 categories = ["tools"]
 icon = "icons/omnilens.svg"
 icon-dark = "icons/omnilens_dark.svg"
-engines.openidea = "^1.16"
+engines.openidea = "^1.21"
+wasm = "dist/plugin.wasm"
+activation = ["on-command:compress-to-zip"]
+
+[capabilities]
+required = ["project.read"]
+optional = ["process:tar", "process:python3"]
+
+[capabilities.reasons]
+"project.read" = "Inspect selected files and folders in the project tree to choose the sibling ZIP archive path and avoid overwriting existing archives."
+"process:tar" = "Create UTF-8 ZIP archives in the sibling directory via system bsdtar (built into Windows 10/11 and macOS)."
+"process:python3" = "Fallback ZIP creation on Linux systems where system tar is GNU tar rather than bsdtar."
+
+[[contributes.commands]]
+id = "compress-to-zip"
+title = "Compress to ZIP"
+
+[[contributes.menus]]
+menu = "projectView.context"
+command = "compress-to-zip"
 
 [[contributes.customEditors]]
 id = "audio-viewer"

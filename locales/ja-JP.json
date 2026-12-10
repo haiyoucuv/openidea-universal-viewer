@@ -10,5 +10,9 @@
   "PSD / HDR / Lottie Preview": "PSD / テクスチャ / Lottie プレビュー",
   "SVG Visual Preview": "SVG ビジュアルプレビュー",
   "Hex Binary Inspector": "バイナリ Hex ビューアー",
-  "All-in-one offline file previewer for OpenIDEA: Audio (MP3/WAV/FLAC waveform & spectrogram), streaming Video (MP4/MOV/WebM/MKV + subtitles), 3D Models (GLB/GLTF/FBX/OBJ/STL), Archives (ZIP/JAR/TAR), SQLite DB, Office (Excel XLSX/Word DOCX), PSD/HDR/EXR/TGA/SVG/Lottie, Fonts (TTF/OTF/WOFF2), and Hex.": "OpenIDEA 向け完全オフライン万能ファイルビューアー：音声（MP3/WAV/FLAC 波形・スペクトログラム）、ストリーミング動画（MP4/MOV/WebM/MKV・字幕）、3D モデル（GLB/GLTF/FBX/OBJ/STL）、アーカイブ（ZIP/JAR/TAR）、SQLite DB、Office（Excel XLSX/Word DOCX）、PSD/HDR/EXR/TGA/SVG/Lottie、フォント、バイナリ Hex に対応。"
+  "Compress to ZIP": "ZIP に圧縮",
+  "Inspect selected files and folders in the project tree to choose the sibling ZIP archive path and avoid overwriting existing archives.": "プロジェクトツリーで選択されたファイルやフォルダーを確認し、同階層の ZIP 出力先を決定して既存ファイルの上書きを防ぎます。",
+  "Create UTF-8 ZIP archives in the sibling directory via system bsdtar (built into Windows 10/11 and macOS).": "OS 標準の bsdtar（Windows 10/11 および macOS 標準搭載）を使用して、UTF-8 ファイル名対応の ZIP を同階層に作成します。",
+  "Fallback ZIP creation on Linux systems where system tar is GNU tar rather than bsdtar.": "Linux（GNU tar 環境）向けのフォールバックとして Python 標準ライブラリで ZIP を作成します。",
+  "All-in-one offline file previewer & archive utility for OpenIDEA: Audio (MP3/WAV/FLAC waveform & spectrogram), streaming Video (MP4/MOV/WebM/MKV + subtitles), 3D Models (GLB/GLTF/FBX/OBJ/STL), Archives (ZIP/JAR/TAR + right-click Compress to ZIP), SQLite DB, Office (Excel XLSX/Word DOCX), PSD/HDR/EXR/TGA/SVG/Lottie, Fonts (TTF/OTF/WOFF2), and Hex.": "OpenIDEA 向け完全オフライン万能ファイルビューアー＆アーカイブツール：音声（MP3/WAV/FLAC 波形・スペクトログラム）、ストリーミング動画（MP4/MOV/WebM/MKV・字幕）、3D モデル（GLB/GLTF/FBX/OBJ/STL）、アーカイブ（ZIP/JAR/TAR 閲覧および右クリック ZIP 圧縮）、SQLite DB、Office（Excel XLSX/Word DOCX）、PSD/HDR/EXR/TGA/SVG/Lottie、フォント、バイナリ Hex に対応。"
 }
